@@ -1,161 +1,177 @@
-# Enterprise Retail Data Migration
+# Retail Data Platform Modernization
 
-An end-to-end enterprise database modernization and data migration project using PostgreSQL, Azure Data Lake Storage Gen2, Azure Database for PostgreSQL, Azure Databricks and Delta Lake.
+An enterprise-oriented database migration and data platform modernization project using PostgreSQL, Azure Data Lake Storage Gen2, Azure Databricks and Delta Lake.
 
 ## 1. Project Overview
 
-This project simulates the database modernization and migration journey of a global retail enterprise.
+This project demonstrates the end-to-end modernization of a legacy PostgreSQL data platform into a cloud-based operational and analytical architecture.
 
-The objective is to design, assess, migrate, validate and modernize an existing PostgreSQL-based operational database while maintaining data integrity, business functionality, security and operational continuity.
+It covers the complete database migration lifecycle, including source assessment, migration planning, schema and object migration, bulk data movement, incremental loading, CDC, validation, performance optimization, cutover and post-migration monitoring.
 
-The project covers the complete data migration lifecycle, from source system assessment and migration planning to data movement, reconciliation, cutover and post-migration validation.
-
-It is designed around realistic enterprise scenarios, progressively increasing data volumes and production-oriented migration practices.
+The implementation follows modular, reusable and production-oriented engineering practices.
 
 ## 2. Business Scenario
 
-Global Retail Corporation operates an online and physical retail business involving:
+Global Retail Corporation operates an enterprise retail business with customer, product, order, payment, inventory, procurement, logistics and financial data.
 
-- Customer and address management
-- Product catalog and pricing
-- Orders, order items and invoices
-- Payments and refunds
-- Inventory and warehouse management
-- Suppliers and procurement
-- Shipping and delivery tracking
-- Marketing campaigns and promotions
-- Finance and accounting
-- User administration and audit records
+The existing PostgreSQL environment represents the legacy source system. The organization intends to modernize its operational database and establish a scalable analytical data platform.
 
-The existing operational database is PostgreSQL. The organization intends to modernize its data platform and migrate its operational database to Azure while establishing a scalable analytical data platform.
+The initial source dataset uses the TPC-H benchmark model, providing a standardized foundation for realistic data volumes and performance testing.
 
-## 3. Target Architecture
+## 3. Architecture
 
-### Initial Architecture — Local Source
+### Initial implementation
 
-Local PostgreSQL → Azure Data Lake Storage Gen2 → Azure Databricks → Delta Lake
+Local PostgreSQL → ADLS Gen2 → Azure Databricks → Delta Lake
 
-### Modernized Architecture — Azure Source
+### Modernized implementation
 
-Azure Database for PostgreSQL → Azure Data Lake Storage Gen2 → Azure Databricks → Delta Lake
+Azure Database for PostgreSQL → ADLS Gen2 → Azure Databricks → Delta Lake
 
-The downstream ingestion and analytical processing components will be designed to support both source environments through configurable connections.
+The downstream ingestion and analytical processing components will be reusable across both source environments.
 
-### Platform Responsibilities
+### Platform responsibilities
 
 | Platform | Responsibility |
 |---|---|
-| PostgreSQL | Operational relational database |
+| PostgreSQL | Legacy operational source |
 | Azure Database for PostgreSQL | Modernized operational database |
 | ADLS Gen2 | Data landing and storage |
-| Azure Databricks | Large-scale data processing |
+| Azure Databricks | Data engineering and analytical processing |
 | Delta Lake | Analytical data storage |
 
-Azure Database for PostgreSQL will serve as the operational system of record. Databricks and Delta Lake will support analytical workloads rather than replace the operational database.
+Databricks is not intended to replace the operational relational database.
 
-## 4. Migration Scope
+## 4. Naming Standards
+
+| Area | Convention | Example |
+|---|---|---|
+| Git repository | kebab-case | enterprise-retail-data-migration |
+| Python packages | snake_case | retail_migration |
+| Python files | snake_case | contract_loader.py |
+| Python classes | PascalCase | MigrationOrchestrator |
+| Python functions | snake_case | validate_contract() |
+| Variables | snake_case | source_database |
+| Constants | UPPER_SNAKE_CASE | DEFAULT_BATCH_SIZE |
+| YAML files and keys | snake_case | customer.yaml, load_strategy |
+| SQL tables and columns | snake_case | customer, customer_id |
+| SQL constraints | Descriptive prefixes | pk_customer |
+| Environment variables | UPPER_SNAKE_CASE | POSTGRES_HOST |
+| Git branches | kebab-case | feature/postgres-extraction |
+
+Conventional commits will use `feat:`, `fix:`, `docs:`, `test:`, `refactor:` and `chore:`.
+
+## 5. Database Naming
+
+### PostgreSQL
+
+| Component | Name |
+|---|---|
+| Source database | retail_legacy |
+| Source schema | tpch |
+| Extension and operations schema | retail_ops |
+
+### Databricks Unity Catalog
+
+| Component | Name |
+|---|---|
+| Catalog | retail_platform |
+| Bronze schema | bronze |
+| Silver schema | silver |
+| Gold schema | gold |
+
+## 6. Data Contracts
+
+The initial contract definitions will be:
+
+- `contracts/customer.yaml`
+- `contracts/orders.yaml`
+- `contracts/lineitem.yaml`
+
+Contracts will define source metadata, extraction and loading expectations, data types and validation requirements.
+
+## 7. Migration Scope
 
 The project will cover:
 
 - Source database assessment and inventory
-- Schema and object migration
-- Tables, relationships and constraints
-- Indexes, sequences and data types
-- Views and materialized views
-- Functions, stored procedures and triggers
+- Schema and database object migration
+- Data type and compatibility assessment
+- Constraints, indexes and sequences
+- Views, functions, procedures and triggers
 - Roles, permissions and security
-- Historical data migration
-- Full and incremental data loads
-- Change Data Capture (CDC)
+- Historical and bulk data migration
+- Incremental loading and CDC
 - Data transformation and compatibility
-- Data validation and reconciliation
-- Performance benchmarking and optimization
-- Migration testing and acceptance
-- Cutover planning and execution
-- Rollback and recovery planning
+- Schema and data validation
+- Source-to-target reconciliation
+- Performance testing and optimization
+- Migration acceptance testing
+- Cutover and rollback planning
 - Post-migration monitoring
 
-## 5. Implementation Phases
+## 8. Implementation Phases
 
-The project will progress through the following phases:
-
-1. Project foundation and source environment setup
-2. Enterprise source database design
-3. Source database implementation and data generation
+1. Project foundation and source environment assessment
+2. TPC-H source database setup and design
+3. Source data generation and volume scaling
 4. Source system assessment and migration planning
 5. Schema and database object migration
 6. Initial bulk data migration
 7. Incremental migration and CDC
 8. Data validation and reconciliation
 9. Performance testing and optimization
-10. Azure Database for PostgreSQL migration
+10. Migration to Azure Database for PostgreSQL
 11. Pipeline source transition and integration
 12. Cutover, rollback and post-migration monitoring
 
-Each phase will include implementation, testing, documentation and version-controlled changes.
+## 9. Data Volume Strategy
 
-## 6. Technology Stack
+Data volume will increase progressively, subject to available hardware and storage capacity.
 
-| Category | Technology |
-|---|---|
-| Source database | PostgreSQL |
-| Target operational database | Azure Database for PostgreSQL |
-| Cloud storage | Azure Data Lake Storage Gen2 |
-| Data processing | Azure Databricks |
-| Analytical storage | Delta Lake |
-| Programming | Python, SQL |
-| Version control | Git, GitHub |
-| Database client | DBeaver / pgAdmin |
-| Development environment | Visual Studio Code |
-
-Additional technologies will be introduced when required by specific project milestones.
-
-## 7. Data Volume Strategy
-
-The source database will grow progressively to support different migration scenarios.
-
-| Stage | Approximate data volume |
+| Stage | Target volume |
 |---|---:|
 | Initial development | 5 GB |
-| Intermediate exercises | 20–30 GB |
-| Advanced migration | 50–100 GB |
-| Large-scale local testing | Up to 150–200 GB, subject to available storage |
+| Intermediate | 20–30 GB |
+| Advanced | 50–100 GB |
+| Large-scale local testing | Up to 150–200 GB, subject to capacity |
 
-Larger cloud-based exercises will be introduced when required.
+Larger-scale cloud exercises will be introduced when appropriate.
 
-## 8. Repository Structure
+## 10. Repository Structure
 
-- `docs/` — Architecture, design and project documentation
-- `database/` — Source and target database objects
-- `migration/` — Extraction, loading, transformation and CDC
-- `validation/` — Schema, data and reconciliation validation
-- `performance/` — Benchmarking and query analysis
-- `infrastructure/` — Azure infrastructure and configuration
-- `scripts/` — Setup, assessment and utility scripts
-- `tests/` — Automated testing
+| Directory | Responsibility |
+|---|---|
+| `contracts/` | YAML data contracts |
+| `docs/` | Architecture, design and project documentation |
+| `database/` | Source and target database objects |
+| `migration/` | Extraction, loading, transformation and CDC |
+| `validation/` | Schema, data and reconciliation |
+| `performance/` | Benchmarks and query analysis |
+| `infrastructure/` | Azure infrastructure and configuration |
+| `scripts/` | Setup, assessment and utilities |
+| `tests/` | Automated testing |
 
-## 9. Engineering Principles
-
-The project will follow these principles:
+## 11. Engineering Principles
 
 - Modular and reusable implementation
-- Enterprise-oriented naming conventions
-- Configuration-driven database connections
+- Enterprise naming conventions
+- Configuration-driven connections
 - Secure credential management
-- Repeatable and restartable migration processes
+- Restartable and repeatable migration processes
 - Idempotent operations wherever applicable
 - Structured logging and error handling
 - Source-to-target reconciliation
 - Automated testing and documentation
-- Git-based version control
+- Version-controlled implementation
 - Cost-aware cloud resource management
 
-## 10. Project Status
+## 12. Current Project Status
 
 **Current phase:** Project foundation and source environment assessment.
 
-**Next milestone:** Design and implement the enterprise retail source database in PostgreSQL.
+**Next milestone:** Design and implement the TPC-H source database in PostgreSQL.
 
 ---
 
-This repository is maintained as a practical enterprise data engineering and database migration learning project.
+Maintained as a practical enterprise data engineering and database migration project.

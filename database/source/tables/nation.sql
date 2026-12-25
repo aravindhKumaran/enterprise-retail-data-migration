@@ -1,17 +1,6 @@
 -- Project: Retail Data Platform Modernization
 -- Source model: TPC-H
--- Tables: region, nation
-
-CREATE TABLE tpch.region (
-    r_regionkey INTEGER NOT NULL,
-    r_name      CHAR(25) NOT NULL,
-    r_comment   VARCHAR(152)
-);
-
-ALTER TABLE tpch.region
-    ADD CONSTRAINT pk_region
-    PRIMARY KEY (r_regionkey);
-
+-- Tables: nation
 
 CREATE TABLE tpch.nation (
     n_nationkey INTEGER NOT NULL,

@@ -1,0 +1,63 @@
+table:
+  name: customer
+
+  source:
+    type: file
+    file_name: customer.tbl
+    format: pipe_delimited
+    has_header: false
+    trailing_delimiter: true
+
+  target:
+    type: postgresql
+    database: retail_legacy
+    schema: tpch
+    table: customer
+
+  load:
+    strategy: full
+
+  columns:
+    - name: c_custkey
+      data_type: integer
+      nullable: false
+    - name: c_name
+      data_type: varchar
+      length: 25
+      nullable: false
+    - name: c_address
+      data_type: varchar
+      length: 40
+      nullable: false
+    - name: c_nationkey
+      data_type: integer
+      nullable: false
+    - name: c_phone
+      data_type: char
+      length: 15
+      nullable: false
+    - name: c_acctbal
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+    - name: c_mktsegment
+      data_type: char
+      length: 10
+      nullable: false
+    - name: c_comment
+      data_type: varchar
+      length: 117
+      nullable: false
+
+  primary_key:
+    - c_custkey
+
+  foreign_keys:
+    - name: fk_customer_nation
+      columns:
+        - c_nationkey
+      references:
+        table: nation
+        columns:
+          - n_nationkey

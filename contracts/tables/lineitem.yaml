@@ -1,0 +1,112 @@
+table:
+  name: lineitem
+
+  source:
+    type: file
+    file_name: lineitem.tbl
+    format: pipe_delimited
+    has_header: false
+    trailing_delimiter: true
+
+  target:
+    type: postgresql
+    database: retail_legacy
+    schema: tpch
+    table: lineitem
+
+  load:
+    strategy: full
+
+  columns:
+    - name: l_orderkey
+      data_type: integer
+      nullable: false
+    - name: l_partkey
+      data_type: integer
+      nullable: false
+    - name: l_suppkey
+      data_type: integer
+      nullable: false
+    - name: l_linenumber
+      data_type: integer
+      nullable: false
+    - name: l_quantity
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+    - name: l_extendedprice
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+    - name: l_discount
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+    - name: l_tax
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+    - name: l_returnflag
+      data_type: char
+      length: 1
+      nullable: false
+    - name: l_linestatus
+      data_type: char
+      length: 1
+      nullable: false
+    - name: l_shipdate
+      data_type: date
+      nullable: false
+    - name: l_commitdate
+      data_type: date
+      nullable: false
+    - name: l_receiptdate
+      data_type: date
+      nullable: false
+    - name: l_shipinstruct
+      data_type: char
+      length: 25
+      nullable: false
+    - name: l_shipmode
+      data_type: char
+      length: 10
+      nullable: false
+    - name: l_comment
+      data_type: varchar
+      length: 44
+      nullable: false
+
+  primary_key:
+    - l_orderkey
+    - l_linenumber
+
+  foreign_keys:
+    - name: fk_lineitem_orders
+      columns:
+        - l_orderkey
+      references:
+        table: orders
+        columns:
+          - o_orderkey
+
+    - name: fk_lineitem_part
+      columns:
+        - l_partkey
+      references:
+        table: part
+        columns:
+          - p_partkey
+
+    - name: fk_lineitem_partsupp
+      columns:
+        - l_partkey
+        - l_suppkey
+      references:
+        table: partsupp
+        columns:
+          - ps_partkey
+          - ps_suppkey

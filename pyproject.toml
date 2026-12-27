@@ -1,0 +1,26 @@
+[project]
+name = "retail-migration"
+version = "0.1.0"
+description = "Enterprise retail data platform modernization and migration framework"
+readme = "README.md"
+authors = [
+    { name = "aravindhkumaran", email = "aravindh1097@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]>=3.2,<4",
+    "python-dotenv>=1.0,<2",
+    "pyyaml>=6.0,<7",
+]
+
+[project.scripts]
+retail-migration = "retail_migration:main"
+
+[build-system]
+requires = ["uv_build>=0.9.10,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0,<10",
+]

@@ -1,0 +1,60 @@
+table:
+  name: part
+
+  source:
+    type: file
+    file_name: part.tbl
+    format: pipe_delimited
+    has_header: false
+    trailing_delimiter: true
+
+  target:
+    type: postgresql
+    database: retail_legacy
+    schema: tpch
+    table: part
+
+  load:
+    strategy: full
+
+  columns:
+    - name: p_partkey
+      data_type: integer
+      nullable: false
+    - name: p_name
+      data_type: varchar
+      length: 55
+      nullable: false
+    - name: p_mfgr
+      data_type: char
+      length: 25
+      nullable: false
+    - name: p_brand
+      data_type: char
+      length: 10
+      nullable: false
+    - name: p_type
+      data_type: varchar
+      length: 25
+      nullable: false
+    - name: p_size
+      data_type: integer
+      nullable: false
+    - name: p_container
+      data_type: char
+      length: 10
+      nullable: false
+    - name: p_retailprice
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+    - name: p_comment
+      data_type: varchar
+      length: 23
+      nullable: false
+
+  primary_key:
+    - p_partkey
+
+  foreign_keys: []

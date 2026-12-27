@@ -1,0 +1,128 @@
+<mxfile host="app.diagrams.net" pages="3">
+  <diagram name="Page-1" id="bzQ8YArrHqo_FXteJyL8">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="" vertex="1">
+          <mxGeometry height="780" width="2010" x="-780" y="-30" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-9" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="620" width="560" x="-720" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-7" connectable="0" parent="LN3Ml23qGepiwlgNwvCD-9" style="group" value="" vertex="1">
+          <mxGeometry height="559" width="560" y="61" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-6" parent="LN3Ml23qGepiwlgNwvCD-7" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="" vertex="1">
+          <mxGeometry height="559" width="560" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-4" edge="1" parent="LN3Ml23qGepiwlgNwvCD-7" source="LN3Ml23qGepiwlgNwvCD-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="LN3Ml23qGepiwlgNwvCD-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-1" parent="LN3Ml23qGepiwlgNwvCD-7" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="&lt;p&gt;&lt;strong&gt;TPC-H source files&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Local filesystem — 8 &lt;code&gt;.tbl&lt;/code&gt; files&lt;/p&gt;" vertex="1">
+          <mxGeometry height="120" width="180" x="200" y="59" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-2" parent="LN3Ml23qGepiwlgNwvCD-7" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="&lt;p&gt;&lt;strong&gt;Local PostgreSQL — &lt;/strong&gt;&lt;code&gt;retail_legacy&lt;/code&gt;&lt;/p&gt;&lt;p&gt;Operational database · &lt;code&gt;tpch&lt;/code&gt; schema&lt;/p&gt;" vertex="1">
+          <mxGeometry height="80" width="300" x="140" y="419" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-5" edge="1" parent="LN3Ml23qGepiwlgNwvCD-7" source="LN3Ml23qGepiwlgNwvCD-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="LN3Ml23qGepiwlgNwvCD-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-3" parent="LN3Ml23qGepiwlgNwvCD-7" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="&lt;p&gt;&lt;strong&gt;Python migration loader&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Contracts → File reader → Staging → Validation → Target loading&lt;/p&gt;" vertex="1">
+          <mxGeometry height="110" width="410" x="85" y="239" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-8" parent="LN3Ml23qGepiwlgNwvCD-9" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="&lt;strong&gt;STAGE 1: Build and populate the operational PostgreSQL database&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="60" width="530" x="15" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-20" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="630" width="560" x="-60" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-18" parent="LN3Ml23qGepiwlgNwvCD-20" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;container=0;" value="&lt;strong&gt;STAGE 2:&amp;nbsp;&lt;/strong&gt;&lt;strong&gt;PostgreSQL to Databricks&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="60" width="530" x="15" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-12" parent="LN3Ml23qGepiwlgNwvCD-20" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;container=0;" value="" vertex="1">
+          <mxGeometry height="569" width="560" y="61" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-13" edge="1" parent="LN3Ml23qGepiwlgNwvCD-20" source="LN3Ml23qGepiwlgNwvCD-14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="LN3Ml23qGepiwlgNwvCD-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-14" parent="LN3Ml23qGepiwlgNwvCD-20" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;container=0;" value="&lt;p&gt;&lt;strong&gt;Local PostgreSQL&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;code&gt;retail_legacy.tpch&lt;/code&gt;&lt;/p&gt;&lt;p&gt;Source of truth for this exercise&lt;/p&gt;" vertex="1">
+          <mxGeometry height="120" width="180" x="200" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-15" parent="LN3Ml23qGepiwlgNwvCD-20" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;container=0;" value="&lt;p&gt;&lt;strong&gt;Azure Databricks&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Unity Catalog: &lt;code&gt;retail_platform&lt;/code&gt;&lt;/p&gt;&lt;div&gt;&lt;div&gt;Bronze&lt;/div&gt;&lt;div&gt;Silver&lt;/div&gt;&lt;div&gt;Gold&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="340" x="120" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-16" edge="1" parent="LN3Ml23qGepiwlgNwvCD-20" source="LN3Ml23qGepiwlgNwvCD-17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="LN3Ml23qGepiwlgNwvCD-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-17" parent="LN3Ml23qGepiwlgNwvCD-20" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;container=0;" value="&lt;p&gt;&lt;strong&gt;ADLS Gen2&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Landing / staging storage&lt;/p&gt;" vertex="1">
+          <mxGeometry height="110" width="410" x="85" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-22" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="630" width="560" x="590" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-23" parent="LN3Ml23qGepiwlgNwvCD-22" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;container=0;" value="&lt;strong&gt;STAGE 3:&amp;nbsp;&lt;/strong&gt;&lt;strong&gt;Local PostgreSQL to Azure PostgreSQL&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="60" width="530" x="15" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-24" parent="LN3Ml23qGepiwlgNwvCD-22" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;container=0;" value="" vertex="1">
+          <mxGeometry height="569" width="560" y="61" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-25" edge="1" parent="LN3Ml23qGepiwlgNwvCD-22" source="LN3Ml23qGepiwlgNwvCD-26" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="LN3Ml23qGepiwlgNwvCD-29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-26" parent="LN3Ml23qGepiwlgNwvCD-22" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;container=0;" value="&lt;div&gt;&lt;p&gt;&lt;strong&gt;Local PostgreSQL&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;code&gt;retail_legacy&lt;/code&gt;&lt;/p&gt;&lt;/div&gt;&lt;div&gt;&lt;p&gt;Database migration / replication&lt;/p&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="180" x="200" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-27" parent="LN3Ml23qGepiwlgNwvCD-22" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;container=0;" value="&lt;p&gt;&lt;strong&gt;ADLS Gen2 → Databricks&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Analytics ingestion and processing&lt;/p&gt;" vertex="1">
+          <mxGeometry height="130" width="340" x="120" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-28" edge="1" parent="LN3Ml23qGepiwlgNwvCD-22" source="LN3Ml23qGepiwlgNwvCD-29" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="LN3Ml23qGepiwlgNwvCD-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-29" parent="LN3Ml23qGepiwlgNwvCD-22" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;container=0;" value="&lt;p&gt;&lt;strong&gt;Azure Database for PostgreSQL — Flexible Server&lt;/strong&gt;&lt;/p&gt;&lt;div&gt;New operational source&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="410" x="85" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-31" edge="1" parent="1" source="LN3Ml23qGepiwlgNwvCD-6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="LN3Ml23qGepiwlgNwvCD-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LN3Ml23qGepiwlgNwvCD-32" edge="1" parent="1" source="LN3Ml23qGepiwlgNwvCD-12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="LN3Ml23qGepiwlgNwvCD-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="30uLEp0vfxFo-IwiwJn8" name="Page-2">
+    <mxGraphModel grid="0" page="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Z0wi2gCE4Uq-tBDi43f9-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="&lt;p&gt;&lt;strong&gt;Migrating the database is not the same as migrating the data pipeline.&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;We must separately consider:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Database schema and objects.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Existing data.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Roles and permissions.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Extensions and compatibility.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Ongoing changes during migration.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Cutover and rollback.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Connection configuration in the downstream pipeline.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;" vertex="1">
+          <mxGeometry height="350" width="780" x="52" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="txtfajsLNpWYU5rox6NX-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="&lt;h2&gt;&lt;strong&gt;Scale testing — 100 GB and beyond&lt;/strong&gt;&lt;/h2&gt;&lt;p&gt;Your proposed approach is sensible.&lt;/p&gt;&lt;p&gt;We&#39;ll progressively increase the dataset size and evaluate:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Extraction throughput.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Network and storage throughput.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;PostgreSQL query performance.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Memory consumption.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;ADLS file sizing and partitioning.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Databricks processing performance.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Recovery after interrupted loads.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Data reconciliation.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;" vertex="1">
+          <mxGeometry height="410" width="521" x="-619" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="txtfajsLNpWYU5rox6NX-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="&lt;p&gt;Your understanding:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Filesystem is the source.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;PostgreSQL is the target.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;All eight TPC-H files are available.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;We can perform a full load.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;We are building reusable staging, validation and loading capabilities.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;All correct.&lt;/p&gt;&lt;p&gt;One clarification: this stage is not yet the main PostgreSQL-to-Databricks migration. It is our &lt;strong&gt;data ingestion foundation and test-data preparation stage&lt;/strong&gt;.&lt;/p&gt;" vertex="1">
+          <mxGeometry height="342" width="780" x="-1609" y="208" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="DWuINK7KNLvUgLdolg8g" name="Page-3">
+    <mxGraphModel dx="2979" dy="1660" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="wDXCO_aJcevCckUT9heM-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="source&lt;div&gt;file system&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-286" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="wDXCO_aJcevCckUT9heM-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="&lt;div&gt;permenant stage&amp;nbsp;&lt;/div&gt;&lt;div&gt;- postgres table&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="157" x="-98" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="wDXCO_aJcevCckUT9heM-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="&lt;h3&gt;&lt;strong&gt;Decisions finalized so far&lt;/strong&gt;&lt;/h3&gt;&lt;div&gt;&lt;table&gt;&lt;tbody&gt;&lt;tr&gt;&lt;th&gt;&lt;p&gt;Component&lt;/p&gt;&lt;/th&gt;&lt;th&gt;&lt;p&gt;Decision&lt;/p&gt;&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Raw staging&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Persistent, one table per source table&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Staging data types&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Source columns stored as &lt;code&gt;TEXT&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Run tracking&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;&lt;code&gt;migration_run_id&lt;/code&gt; and source row number&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Raw record&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Preserve original source record&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Staging retry&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Retry failed/incomplete ingestion at table level&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Validation retry&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Revalidate existing staged records&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Rejected records&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Central &lt;code&gt;retail_ops.rejected_records&lt;/code&gt; table&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Reprocessing&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Reprocess rejected records after correction&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Target publishing&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Block until business completeness requirements pass&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;History&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Preserve records and rejection history across runs&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="712" width="717" x="185" y="-137" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

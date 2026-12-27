@@ -1,0 +1,66 @@
+
+table:
+  name: supplier
+
+  source:
+    type: file
+    file_name: supplier.tbl
+    format: pipe_delimited
+    has_header: false
+    trailing_delimiter: true
+
+  target:
+    type: postgresql
+    database: retail_legacy
+    schema: tpch
+    table: supplier
+
+  load:
+    strategy: full
+
+  columns:
+    - name: s_suppkey
+      data_type: integer
+      nullable: false
+
+    - name: s_name
+      data_type: char
+      length: 25
+      nullable: false
+
+    - name: s_address
+      data_type: varchar
+      length: 40
+      nullable: false
+
+    - name: s_nationkey
+      data_type: integer
+      nullable: false
+
+    - name: s_phone
+      data_type: char
+      length: 15
+      nullable: false
+
+    - name: s_acctbal
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+
+    - name: s_comment
+      data_type: varchar
+      length: 101
+      nullable: false
+
+  primary_key:
+    - s_suppkey
+
+  foreign_keys:
+    - name: fk_supplier_nation
+      columns:
+        - s_nationkey
+      references:
+        table: nation
+        columns:
+          - n_nationkey

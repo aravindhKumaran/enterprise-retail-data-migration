@@ -1,0 +1,59 @@
+table:
+  name: partsupp
+
+  source:
+    type: file
+    file_name: partsupp.tbl
+    format: pipe_delimited
+    has_header: false
+    trailing_delimiter: true
+
+  target:
+    type: postgresql
+    database: retail_legacy
+    schema: tpch
+    table: partsupp
+
+  load:
+    strategy: full
+
+  columns:
+    - name: ps_partkey
+      data_type: integer
+      nullable: false
+    - name: ps_suppkey
+      data_type: integer
+      nullable: false
+    - name: ps_availqty
+      data_type: integer
+      nullable: false
+    - name: ps_supplycost
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+    - name: ps_comment
+      data_type: varchar
+      length: 199
+      nullable: false
+
+  primary_key:
+    - ps_partkey
+    - ps_suppkey
+
+  foreign_keys:
+    - name: fk_partsupp_part
+      columns:
+        - ps_partkey
+      references:
+        table: part
+        columns:
+          - p_partkey
+
+    - name: fk_partsupp_supplier
+      columns:
+        - ps_suppkey
+      references:
+        table: supplier
+        columns:
+          - s_suppkey

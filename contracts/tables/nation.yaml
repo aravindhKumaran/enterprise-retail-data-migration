@@ -1,0 +1,49 @@
+table:
+  name: nation
+
+  source:
+    type: file
+    file_name: nation.tbl
+    format: pipe_delimited
+    has_header: false
+    trailing_delimiter: true
+
+  target:
+    type: postgresql
+    database: retail_legacy
+    schema: tpch
+    table: nation
+
+  load:
+    strategy: full
+
+  columns:
+    - name: n_nationkey
+      data_type: integer
+      nullable: false
+
+    - name: n_name
+      data_type: char
+      length: 25
+      nullable: false
+
+    - name: n_regionkey
+      data_type: integer
+      nullable: false
+
+    - name: n_comment
+      data_type: varchar
+      length: 152
+      nullable: true
+
+  primary_key:
+    - n_nationkey
+
+  foreign_keys:
+    - name: fk_nation_region
+      columns:
+        - n_regionkey
+      references:
+        table: region
+        columns:
+          - r_regionkey

@@ -1,0 +1,65 @@
+table:
+  name: orders
+
+  source:
+    type: file
+    file_name: orders.tbl
+    format: pipe_delimited
+    has_header: false
+    trailing_delimiter: true
+
+  target:
+    type: postgresql
+    database: retail_legacy
+    schema: tpch
+    table: orders
+
+  load:
+    strategy: full
+
+  columns:
+    - name: o_orderkey
+      data_type: integer
+      nullable: false
+    - name: o_custkey
+      data_type: integer
+      nullable: false
+    - name: o_orderstatus
+      data_type: char
+      length: 1
+      nullable: false
+    - name: o_totalprice
+      data_type: numeric
+      precision: 15
+      scale: 2
+      nullable: false
+    - name: o_orderdate
+      data_type: date
+      nullable: false
+    - name: o_orderpriority
+      data_type: char
+      length: 15
+      nullable: false
+    - name: o_clerk
+      data_type: char
+      length: 15
+      nullable: false
+    - name: o_shippriority
+      data_type: integer
+      nullable: false
+    - name: o_comment
+      data_type: varchar
+      length: 79
+      nullable: false
+
+  primary_key:
+    - o_orderkey
+
+  foreign_keys:
+    - name: fk_orders_customer
+      columns:
+        - o_custkey
+      references:
+        table: customer
+        columns:
+          - c_custkey

@@ -12,6 +12,7 @@ from retail_migration.loading.rejection_writer import write_rejected_records
 from retail_migration.loading.staging_validation_runner import (
     run_staged_data_validation,
 )
+from retail_migration.loading.target_loader import load_staged_records
 
 PROJECT_ROOT = __import__("pathlib").Path(__file__).resolve().parents[2]
 
@@ -340,6 +341,136 @@ def test_run_staged_data_validation_end_to_end(region_contract):
                 assert rejected_record[4]
 
                 # Roll back all test data.
+                raise RuntimeError("Rollback integration test data")
+
+        except RuntimeError as exc:
+            assert str(exc) == "Rollback integration test data"
+
+
+
+def test_load_staged_records_excludes_rejected_records(region_contract):
+    """Load valid staged records and exclude rejected records."""
+
+    test_run_id = UUID(
+        "66666666-6666-4666-8666-666666666666"
+    )
+
+    valid_region_key = 999999
+
+    with get_connection() as connection:
+        try:
+            with connection.transaction():
+
+                # 1. Create the migration run.
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        """
+                        INSERT INTO retail_ops.migration_runs (
+                            migration_run_id,
+                            status
+                        )
+                        VALUES (%s, %s)
+                        """,
+                        (test_run_id, "RUNNING"),
+                    )
+
+                # 2. Insert one valid and one invalid staged record.
+                with connection.cursor() as cursor:
+                    cursor.executemany(
+                        """
+                        INSERT INTO retail_ops.region_stage (
+                            migration_run_id,
+                            source_row_number,
+                            r_regionkey,
+                            r_name,
+                            r_comment,
+                            raw_record
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                        """,
+                        [
+                            (
+                                test_run_id,
+                                1,
+                                str(valid_region_key),
+                                "TEST REGION",
+                                "Valid test record",
+                                "999999|TEST REGION|Valid test record|",
+                            ),
+                            (
+                                test_run_id,
+                                2,
+                                "ABC",
+                                "INVALID REGION",
+                                "Invalid test record",
+                                "ABC|INVALID REGION|Invalid test record|",
+                            ),
+                        ],
+                    )
+
+                # 3. Validate staged records and persist rejections.
+                validation_result = run_staged_data_validation(
+                    connection=connection,
+                    contract=region_contract,
+                    migration_run_id=test_run_id,
+                    batch_size=2,
+                )
+
+                assert validation_result["total_records_checked"] == 2
+                assert validation_result["total_rejected"] == 1
+                assert (
+                    validation_result["validation_failures"][0][
+                        "source_row_number"
+                    ]
+                    == 2
+                )
+
+                # 4. Load only valid records into the target table.
+                loaded_count = load_staged_records(
+                    connection=connection,
+                    contract=region_contract,
+                    migration_run_id=test_run_id,
+                )
+
+                assert loaded_count == 1
+
+                # 5. Verify the valid record reached the target.
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        """
+                        SELECT
+                            r_regionkey,
+                            r_name,
+                            r_comment
+                        FROM tpch.region
+                        WHERE r_regionkey = %s
+                        """,
+                        (valid_region_key,),
+                    )
+
+                    loaded_record = cursor.fetchone()
+
+                assert loaded_record is not None
+                assert loaded_record[0] == valid_region_key
+                assert loaded_record[1].strip() == "TEST REGION"
+                assert loaded_record[2] == "Valid test record"
+
+                # 6. Verify the rejected record did not reach the target.
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        """
+                        SELECT COUNT(*)
+                        FROM tpch.region
+                        WHERE r_name = %s
+                        """,
+                        ("INVALID REGION",),
+                    )
+
+                    invalid_record_count = cursor.fetchone()[0]
+
+                assert invalid_record_count == 0
+
+                # 7. Roll back all integration test data.
                 raise RuntimeError("Rollback integration test data")
 
         except RuntimeError as exc:

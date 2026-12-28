@@ -1,8 +1,7 @@
 [project]
 name = "retail-migration"
 version = "0.1.0"
-description = "Enterprise retail data platform modernization and migration framework"
-readme = "README.md"
+description = "Local PostgreSQL migration preparation project"
 authors = [
     { name = "aravindhkumaran", email = "aravindh1097@gmail.com" }
 ]

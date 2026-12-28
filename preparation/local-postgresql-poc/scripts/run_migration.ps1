@@ -23,6 +23,8 @@ if (-not (Test-Path -LiteralPath $SourceDirectory -PathType Container)) {
     throw "Source directory does not exist: $SourceDirectory"
 }
 
+$SourceDirectory = (Resolve-Path -LiteralPath $SourceDirectory).Path
+
 Push-Location $ProjectRoot
 
 try {

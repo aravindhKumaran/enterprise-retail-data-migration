@@ -1,6 +1,6 @@
-<mxfile host="app.diagrams.net" pages="3">
+<mxfile host="app.diagrams.net" pages="4">
   <diagram name="Page-1" id="bzQ8YArrHqo_FXteJyL8">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="2913" dy="2108" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -122,6 +122,14 @@
         <mxCell id="wDXCO_aJcevCckUT9heM-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;" value="&lt;h3&gt;&lt;strong&gt;Decisions finalized so far&lt;/strong&gt;&lt;/h3&gt;&lt;div&gt;&lt;table&gt;&lt;tbody&gt;&lt;tr&gt;&lt;th&gt;&lt;p&gt;Component&lt;/p&gt;&lt;/th&gt;&lt;th&gt;&lt;p&gt;Decision&lt;/p&gt;&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Raw staging&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Persistent, one table per source table&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Staging data types&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Source columns stored as &lt;code&gt;TEXT&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Run tracking&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;&lt;code&gt;migration_run_id&lt;/code&gt; and source row number&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Raw record&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Preserve original source record&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Staging retry&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Retry failed/incomplete ingestion at table level&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Validation retry&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Revalidate existing staged records&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Rejected records&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Central &lt;code&gt;retail_ops.rejected_records&lt;/code&gt; table&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Reprocessing&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Reprocess rejected records after correction&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;Target publishing&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Block until business completeness requirements pass&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;p&gt;History&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;p&gt;Preserve records and rejection history across runs&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="712" width="717" x="185" y="-137" as="geometry" />
         </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="c25_16yaXbiY4iV-enR2" name="Page-4">
+    <mxGraphModel grid="0" page="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
       </root>
     </mxGraphModel>
   </diagram>

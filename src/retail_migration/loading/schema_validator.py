@@ -29,6 +29,31 @@ from typing import Any
 
 import psycopg
 
+STAGING_SCHEMA = "retail_ops"
+
+STAGING_METADATA_COLUMNS = {
+    "migration_run_id": {
+        "data_type": "uuid",
+        "nullable": False,
+    },
+    "source_row_number": {
+        "data_type": "bigint",
+        "nullable": False,
+    },
+    "raw_record": {
+        "data_type": "text",
+        "nullable": False,
+    },
+    "loaded_at": {
+        "data_type": "timestamp with time zone",
+        "nullable": False,
+    },
+}
+
+STAGING_PRIMARY_KEY = [
+    "migration_run_id",
+    "source_row_number",
+]
 
 DATA_TYPE_MAPPING = {
     "integer": "integer",
@@ -271,6 +296,67 @@ def validate_columns(
     return errors
 
 
+def validate_staging_columns(
+    table_name: str,
+    contract_columns: list[dict[str, Any]],
+    database_columns: dict[str, dict[str, Any]],
+) -> list[str]:
+    """Validate staging columns against the contract and metadata rules."""
+
+    errors: list[str] = []
+
+    expected_columns = {
+        column["name"]: {
+            "data_type": "text",
+            "nullable": True,
+        }
+        for column in contract_columns
+    }
+
+    expected_columns.update(STAGING_METADATA_COLUMNS)
+
+    expected_names = set(expected_columns)
+    actual_names = set(database_columns)
+
+    missing_columns = expected_names - actual_names
+    unexpected_columns = actual_names - expected_names
+
+    for column_name in sorted(missing_columns):
+        errors.append(
+            f"{table_name}: Staging column '{column_name}' "
+            "is missing in PostgreSQL."
+        )
+
+    for column_name in sorted(unexpected_columns):
+        errors.append(
+            f"{table_name}: Unexpected staging column "
+            f"'{column_name}'."
+        )
+
+    for column_name, expected in expected_columns.items():
+
+        if column_name not in database_columns:
+            continue
+
+        actual = database_columns[column_name]
+
+        if actual["data_type"] != expected["data_type"]:
+            errors.append(
+                f"{table_name}.{column_name}: "
+                f"Expected type '{expected['data_type']}', "
+                f"found '{actual['data_type']}'."
+            )
+
+        if actual["nullable"] != expected["nullable"]:
+            errors.append(
+                f"{table_name}.{column_name}: "
+                f"Expected nullable={expected['nullable']}, "
+                f"found nullable={actual['nullable']}."
+            )
+
+    return errors
+
+
 def validate_primary_key(
     table_name: str,
     contract_primary_key: list[str],
@@ -463,4 +549,98 @@ def validate_database_schema(
         return False
 
     print("\nRESULT: ALL POSTGRESQL SCHEMAS MATCH CONTRACTS")
+    return True
+
+
+
+def validate_staging_table_schema(
+    contract: dict[str, Any],
+    connection: psycopg.Connection,
+) -> bool:
+    """Validate a raw staging table against its source contract."""
+
+    table_definition = contract["table"]
+    target = table_definition["target"]
+
+    target_table = target["table"]
+    staging_table = f"{target_table}_stage"
+    schema_name = STAGING_SCHEMA
+
+    print(
+        f"\nValidating staging table: "
+        f"{schema_name}.{staging_table}"
+    )
+
+    # Verify staging table existence.
+    table_exists = connection.execute(
+        """
+        SELECT EXISTS (
+            SELECT 1
+            FROM information_schema.tables
+            WHERE table_schema = %s
+              AND table_name = %s
+              AND table_type = 'BASE TABLE'
+        );
+        """,
+        (schema_name, staging_table),
+    ).fetchone()[0]
+
+    if not table_exists:
+        print("FAIL: Staging table does not exist.")
+        return False
+
+    errors: list[str] = []
+
+    # Retrieve actual PostgreSQL metadata.
+    database_columns = get_database_columns(
+        connection,
+        schema_name,
+        staging_table,
+    )
+
+    database_primary_key = get_database_primary_key(
+        connection,
+        schema_name,
+        staging_table,
+    )
+
+    database_foreign_keys = get_database_foreign_keys(
+        connection,
+        schema_name,
+        staging_table,
+    )
+
+    # Validate columns.
+    errors.extend(
+        validate_staging_columns(
+            staging_table,
+            table_definition["columns"],
+            database_columns,
+        )
+    )
+
+    # Validate primary key.
+    errors.extend(
+        validate_primary_key(
+            staging_table,
+            STAGING_PRIMARY_KEY,
+            database_primary_key,
+        )
+    )
+
+    # Staging tables must not have foreign keys.
+    if database_foreign_keys:
+        errors.append(
+            f"{staging_table}: Unexpected foreign keys found: "
+            f"{sorted(database_foreign_keys)}."
+        )
+
+    if errors:
+        for error in errors:
+            print(f"FAIL: {error}")
+
+        return False
+
+    print("PASS: Staging table schema matches expected structure.")
+
     return True

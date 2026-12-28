@@ -11,6 +11,7 @@ Responsibilities:
     3. Split records using the configured delimiter.
     4. Handle optional trailing delimiters.
     5. Validate record field counts against contract columns.
+    6. Preserve original source row numbers and raw records.
 
 Design:
     This module only reads and interprets source files.
@@ -18,6 +19,7 @@ Design:
 """
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -27,10 +29,19 @@ DELIMITER_MAPPING = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class SourceRecord:
+    """Represent one parsed source record with its original content."""
+
+    source_row_number: int
+    fields: list[str]
+    raw_record: str
+
+
 def read_records(
     file_path: Path,
     contract: dict[str, Any],
-) -> Iterator[list[str]]:
+) -> Iterator[SourceRecord]:
     """Read source file records according to a table contract."""
 
     table_definition = contract["table"]
@@ -59,9 +70,9 @@ def read_records(
     with file_path.open("r", encoding="utf-8") as file:
         for line_number, line in enumerate(file, start=1):
 
-            record = line.rstrip("\r\n")
+            raw_record = line.rstrip("\r\n")
 
-            if not record:
+            if not raw_record:
                 raise ValueError(
                     f"Empty record found at line {line_number}."
                 )
@@ -69,7 +80,7 @@ def read_records(
             if has_header and line_number == 1:
                 continue
 
-            fields = record.split(delimiter)
+            fields = raw_record.split(delimiter)
 
             if trailing_delimiter:
                 if fields[-1] != "":
@@ -87,4 +98,8 @@ def read_records(
                     f"found {len(fields)}."
                 )
 
-            yield fields
+            yield SourceRecord(
+                source_row_number=line_number,
+                fields=fields,
+                raw_record=raw_record,
+            )

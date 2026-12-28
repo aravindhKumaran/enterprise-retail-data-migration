@@ -5,7 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from retail_migration.loading.file_reader import read_records
+from retail_migration.loading.file_reader import (
+    SourceRecord,
+    read_records,
+)
 
 
 REGION_CONTRACT = {
@@ -28,7 +31,7 @@ REGION_CONTRACT = {
 
 
 def test_read_valid_record(tmp_path: Path) -> None:
-    """Read a valid pipe-delimited record."""
+    """Read a valid record and preserve its original content."""
 
     source_file = tmp_path / "region.tbl"
     source_file.write_text(
@@ -38,13 +41,20 @@ def test_read_valid_record(tmp_path: Path) -> None:
 
     records = list(read_records(source_file, REGION_CONTRACT))
 
-    assert records == [
-        ["0", "AFRICA", "Sample comment"]
+    assert len(records) == 1
+    assert isinstance(records[0], SourceRecord)
+
+    assert records[0].source_row_number == 1
+    assert records[0].fields == [
+        "0",
+        "AFRICA",
+        "Sample comment",
     ]
+    assert records[0].raw_record == "0|AFRICA|Sample comment|"
 
 
 def test_remove_trailing_delimiter(tmp_path: Path) -> None:
-    """Remove the final empty field caused by a trailing delimiter."""
+    """Remove the final empty field while preserving the raw record."""
 
     source_file = tmp_path / "region.tbl"
     source_file.write_text(
@@ -54,8 +64,9 @@ def test_remove_trailing_delimiter(tmp_path: Path) -> None:
 
     records = list(read_records(source_file, REGION_CONTRACT))
 
-    assert len(records[0]) == 3
-    assert records[0][-1] == "Another comment"
+    assert len(records[0].fields) == 3
+    assert records[0].fields[-1] == "Another comment"
+    assert records[0].raw_record == "1|AMERICA|Another comment|"
 
 
 def test_reject_incorrect_field_count(tmp_path: Path) -> None:
@@ -94,7 +105,7 @@ def test_reject_missing_source_file(tmp_path: Path) -> None:
 
 
 def test_skip_header_when_configured(tmp_path: Path) -> None:
-    """Skip the first record when the source file has a header."""
+    """Skip the header while preserving the physical source row number."""
 
     source_file = tmp_path / "region.tbl"
     source_file.write_text(
@@ -117,11 +128,18 @@ def test_skip_header_when_configured(tmp_path: Path) -> None:
 
     records = list(read_records(source_file, contract))
 
-    assert records == [["0", "AFRICA", "Sample comment"]]
-    
-    
+    assert len(records) == 1
+    assert records[0].source_row_number == 2
+    assert records[0].fields == [
+        "0",
+        "AFRICA",
+        "Sample comment",
+    ]
+    assert records[0].raw_record == "0|AFRICA|Sample comment|"
+
+
 def test_read_records_incrementally(tmp_path: Path) -> None:
-    """Yield records one at a time without materializing the entire file."""
+    """Yield structured records one at a time."""
 
     source_file = tmp_path / "region.tbl"
     source_file.write_text(
@@ -133,23 +151,29 @@ def test_read_records_incrementally(tmp_path: Path) -> None:
 
     records = read_records(source_file, REGION_CONTRACT)
 
-    # Confirm that read_records returns an iterator (generator).
+    # Confirm that read_records returns a generator.
     assert iter(records) is records
 
     # Read the first record.
     first_record = next(records)
 
-    assert first_record == ["0", "AFRICA", "Comment one"]
+    assert first_record.source_row_number == 1
+    assert first_record.fields == ["0", "AFRICA", "Comment one"]
+    assert first_record.raw_record == "0|AFRICA|Comment one|"
 
     # Read the second record only when requested.
     second_record = next(records)
 
-    assert second_record == ["1", "AMERICA", "Comment two"]
+    assert second_record.source_row_number == 2
+    assert second_record.fields == ["1", "AMERICA", "Comment two"]
+    assert second_record.raw_record == "1|AMERICA|Comment two|"
 
     # Read the third record.
     third_record = next(records)
 
-    assert third_record == ["2", "ASIA", "Comment three"]
+    assert third_record.source_row_number == 3
+    assert third_record.fields == ["2", "ASIA", "Comment three"]
+    assert third_record.raw_record == "2|ASIA|Comment three|"
 
     # No more records should remain.
     with pytest.raises(StopIteration):

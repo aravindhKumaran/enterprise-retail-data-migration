@@ -31,3 +31,8 @@ CREATE TABLE IF NOT EXISTS retail_ops.rejected_records (
     CONSTRAINT chk_rejected_records_row_number
         CHECK (source_row_number > 0)
 );
+
+
+--ALTER TABLE retail_ops.rejected_records
+ADD CONSTRAINT uq_rejected_records_run_table_row
+UNIQUE (migration_run_id, source_table, source_row_number);

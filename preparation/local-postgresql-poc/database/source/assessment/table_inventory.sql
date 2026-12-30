@@ -3,7 +3,7 @@ SELECT
     table_name,
     table_type
 FROM information_schema.tables
-WHERE table_schema = 'tpch'
+WHERE table_catalog = 'retail_legacy' and table_schema in ('tpch','retail_ops','dashboard')
 ORDER BY table_name;
 
 SELECT

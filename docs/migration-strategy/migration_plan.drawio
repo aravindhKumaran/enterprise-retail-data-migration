@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" pages="4">
+<mxfile host="app.diagrams.net" pages="5">
   <diagram name="Page-1" id="bzQ8YArrHqo_FXteJyL8">
     <mxGraphModel dx="2913" dy="2108" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
@@ -126,10 +126,147 @@
     </mxGraphModel>
   </diagram>
   <diagram id="c25_16yaXbiY4iV-enR2" name="Page-4">
-    <mxGraphModel grid="0" page="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="2594" dy="1277" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
+        <mxCell id="b9alESEO6v95VvNjzPyo-14" connectable="0" parent="1" style="group;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="160" width="649" x="-268" y="-40" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-6" connectable="0" parent="b9alESEO6v95VvNjzPyo-14" style="group;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="160" width="185" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-4" parent="b9alESEO6v95VvNjzPyo-6" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="132" width="185" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-3" parent="b9alESEO6v95VvNjzPyo-6" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/sap/1/SAP_SE_PostgreSQL.svg;labelPerimeter=1;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="44" width="43" x="71" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-5" parent="b9alESEO6v95VvNjzPyo-6" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="On Prem" vertex="1">
+          <mxGeometry height="28" width="92" x="46.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-8" connectable="0" parent="b9alESEO6v95VvNjzPyo-14" style="group;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="160" width="185" x="464" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-9" parent="b9alESEO6v95VvNjzPyo-8" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="132" width="185" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-2" parent="b9alESEO6v95VvNjzPyo-8" style="image;aspect=fixed;html=1;align=center;fontSize=12;image=img/lib/azure2/databases/SQL_Server.svg;points=[[0.5,0.01,0],[0.5,0.978,0],[0,0.494,0],[1,0.811,0],[0.717,0.085,0],[0.957,0.925,0],[0.03,0.905,0],[0.025,0.085,0]];labelPerimeter=1;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="68" width="68" x="58.5" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-12" edge="1" parent="b9alESEO6v95VvNjzPyo-14" source="b9alESEO6v95VvNjzPyo-4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;fontStyle=1" target="b9alESEO6v95VvNjzPyo-9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="94" />
+              <mxPoint x="190" y="103" />
+              <mxPoint x="435" y="103" />
+              <mxPoint x="435" y="94" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-13" parent="b9alESEO6v95VvNjzPyo-14" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="Database Migration" vertex="1">
+          <mxGeometry height="28" width="123" x="266" y="59" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-11" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="Azure Cloud" vertex="1">
+          <mxGeometry height="28" width="92" x="242.5" y="-64" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-40" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="265" width="1470" x="-495" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-32" connectable="0" parent="b9alESEO6v95VvNjzPyo-40" style="group" value="" vertex="1">
+          <mxGeometry height="265" width="1086.5" x="30" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-27" parent="b9alESEO6v95VvNjzPyo-32" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;gradientColor=none;dashed=1;dashPattern=8 8;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="265" width="755" x="331.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-15" connectable="0" parent="b9alESEO6v95VvNjzPyo-32" style="group;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="160" width="185" x="56" y="53" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-16" parent="b9alESEO6v95VvNjzPyo-15" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="132" width="185" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-17" parent="b9alESEO6v95VvNjzPyo-15" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/sap/1/SAP_SE_PostgreSQL.svg;labelPerimeter=1;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="44" width="43" x="71" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-18" parent="b9alESEO6v95VvNjzPyo-15" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="On Prem" vertex="1">
+          <mxGeometry height="28" width="92" x="46.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-19" parent="b9alESEO6v95VvNjzPyo-32" style="image;aspect=fixed;html=1;align=center;fontSize=12;image=img/lib/azure2/databases/Data_Factory.svg;points=[[0.25,0,0],[0.5,1,0],[0,0.529,0],[1,0.5,0],[0.995,0.348,0],[0.997,0.985,0],[0.013,0.995,0],[0.013,0.058,0]];labelPerimeter=1;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="68" width="68" x="675" y="112.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-23" parent="b9alESEO6v95VvNjzPyo-32" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;fontStyle=1" value="Self Hosted&lt;div&gt;Integration Runtime&lt;/div&gt;" vertex="1">
+          <mxGeometry height="74" width="161" x="383" y="109.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-24" parent="b9alESEO6v95VvNjzPyo-32" style="image;aspect=fixed;html=1;align=center;fontSize=12;image=img/lib/azure2/databases/SQL_Server.svg;points=[[0.5,0.01,0],[0.5,0.978,0],[0,0.494,0],[1,0.811,0],[0.717,0.085,0],[0.957,0.925,0],[0.03,0.905,0],[0.025,0.085,0]];labelPerimeter=1;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="68" width="68" x="925" y="112.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-25" edge="1" parent="b9alESEO6v95VvNjzPyo-32" source="b9alESEO6v95VvNjzPyo-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0;entryY=0.529;entryDx=0;entryDy=0;entryPerimeter=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;fontStyle=1" target="b9alESEO6v95VvNjzPyo-19">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="610" y="147" />
+              <mxPoint x="610" y="148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-26" edge="1" parent="b9alESEO6v95VvNjzPyo-32" source="b9alESEO6v95VvNjzPyo-19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0;entryY=0.494;entryDx=0;entryDy=0;entryPerimeter=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;fontStyle=1" target="b9alESEO6v95VvNjzPyo-24">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="834" y="147" />
+              <mxPoint x="834" y="146" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-28" edge="1" parent="b9alESEO6v95VvNjzPyo-32" source="b9alESEO6v95VvNjzPyo-16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;fontStyle=1" target="b9alESEO6v95VvNjzPyo-23">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="277" y="147" />
+              <mxPoint x="277" y="147" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-29" parent="b9alESEO6v95VvNjzPyo-32" style="shape=image;html=1;verticalAlign=top;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/azure/1/Azure.svg;labelPerimeter=1;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="48" width="63" x="339" y="4.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-30" parent="b9alESEO6v95VvNjzPyo-32" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="ADF" vertex="1">
+          <mxGeometry height="30" width="60" x="679" y="190.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-31" parent="b9alESEO6v95VvNjzPyo-32" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="SQL Server" vertex="1">
+          <mxGeometry height="37" width="104" x="907" y="187" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-35" connectable="0" parent="b9alESEO6v95VvNjzPyo-40" style="group;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="160" width="185" x="1200" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-36" parent="b9alESEO6v95VvNjzPyo-35" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;fontStyle=1" value="" vertex="1">
+          <mxGeometry height="132" width="185" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-38" parent="b9alESEO6v95VvNjzPyo-35" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="Power BI" vertex="1">
+          <mxGeometry height="28" width="92" x="46.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-33" parent="b9alESEO6v95VvNjzPyo-35" style="image;aspect=fixed;html=1;align=center;fontSize=12;image=img/lib/azure2/power_platform/PowerBI.svg;points=[[0.778,0,0],[0.5,1,0],[0.036,0.5,0],[1,0.5,0],[0.993,0.018,0],[0.99,0.985,0],[0.007,0.982,0]];labelPerimeter=1;" value="" vertex="1">
+          <mxGeometry height="68" width="51" x="67" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="b9alESEO6v95VvNjzPyo-39" edge="1" parent="b9alESEO6v95VvNjzPyo-40" source="b9alESEO6v95VvNjzPyo-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="b9alESEO6v95VvNjzPyo-36">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1120" y="148" />
+              <mxPoint x="1120" y="148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="-6G84V-rQLDR9QXEsCrA" name="Page-5">
+    <mxGraphModel dx="1496" dy="729" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="oCpa6BBdlBVF2BPAMnvF-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Source" vertex="1">
+          <mxGeometry height="60" width="120" x="-276" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="oCpa6BBdlBVF2BPAMnvF-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;align=left;" value="source assessment&lt;div&gt;&lt;ul&gt;&lt;li&gt;&lt;p&gt;Environment and configuration&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Database and schema inventory&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Tables, columns and data types&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Constraints and indexes&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Data volumes and quality&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Dependencies&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Workloads and performance&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Migration compatibility and risks&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="290" width="283" x="-72" y="27" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

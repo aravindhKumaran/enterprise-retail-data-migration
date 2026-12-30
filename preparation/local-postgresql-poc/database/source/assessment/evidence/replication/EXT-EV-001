@@ -1,0 +1,7 @@
+"configuration_parameter","configured_value"
+"archive_mode","off"
+"max_logical_replication_workers","4"
+"max_replication_slots","10"
+"max_slot_wal_keep_size","-1"
+"max_wal_senders","10"
+"wal_level","replica"

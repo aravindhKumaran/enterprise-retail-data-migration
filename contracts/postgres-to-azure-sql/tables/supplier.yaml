@@ -1,0 +1,151 @@
+
+contract:
+  name: supplier
+  version: "1.0"
+  description: Source-to-target migration contract for supplier records
+
+source:
+  platform: postgresql
+  database: retail_legacy
+  schema: tpch
+  table: supplier
+
+target:
+  platform: azure_sql
+  database: retail_modernized
+  schema: retail
+  table: supplier
+
+columns:
+  - name: s_suppkey
+    source_type: integer
+    target_type: int
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: s_name
+    source_type: varchar
+    source_length: 25
+    target_type: nvarchar
+    target_length: 25
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: s_address
+    source_type: varchar
+    source_length: 40
+    target_type: nvarchar
+    target_length: 40
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: s_nationkey
+    source_type: integer
+    target_type: int
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: s_phone
+    source_type: char
+    source_length: 15
+    target_type: varchar
+    target_length: 15
+    source_nullable: false
+    target_nullable: false
+    transformation: rtrim
+
+  - name: s_acctbal
+    source_type: numeric
+    source_precision: 15
+    source_scale: 2
+    target_type: decimal
+    target_precision: 15
+    target_scale: 2
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: s_comment
+    source_type: varchar
+    source_length: 101
+    target_type: nvarchar
+    target_length: 101
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: created_at
+    source_type: timestamptz
+    target_type: datetimeoffset
+    target_precision: 7
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: updated_at
+    source_type: timestamptz
+    target_type: datetimeoffset
+    target_precision: 7
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: created_by
+    source_type: varchar
+    source_length: 100
+    target_type: varchar
+    target_length: 100
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: updated_by
+    source_type: varchar
+    source_length: 100
+    target_type: varchar
+    target_length: 100
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: is_deleted
+    source_type: boolean
+    target_type: bit
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: deleted_at
+    source_type: timestamptz
+    target_type: datetimeoffset
+    target_precision: 7
+    source_nullable: true
+    target_nullable: true
+    transformation: none
+
+constraints:
+  primary_key:
+    name: pk_supplier
+    columns:
+      - s_suppkey
+
+  foreign_keys:
+    - name: fk_supplier_nation
+      columns:
+        - s_nationkey
+      references:
+        schema: retail
+        table: nation
+        columns:
+          - n_nationkey
+
+  unique_constraints: []
+  check_constraints: []
+
+defaults:
+  - column: is_deleted
+    value: false

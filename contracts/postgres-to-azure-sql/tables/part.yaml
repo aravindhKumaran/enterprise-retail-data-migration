@@ -1,0 +1,160 @@
+
+contract:
+  name: part
+  version: "1.0"
+  description: Source-to-target migration contract for part records
+
+source:
+  platform: postgresql
+  database: retail_legacy
+  schema: tpch
+  table: part
+
+target:
+  platform: azure_sql
+  database: retail_modernized
+  schema: retail
+  table: part
+
+columns:
+  - name: p_partkey
+    source_type: integer
+    target_type: int
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: p_name
+    source_type: varchar
+    source_length: 55
+    target_type: nvarchar
+    target_length: 55
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: p_mfgr
+    source_type: char
+    source_length: 25
+    target_type: varchar
+    target_length: 25
+    source_nullable: false
+    target_nullable: false
+    transformation: rtrim
+
+  - name: p_brand
+    source_type: char
+    source_length: 10
+    target_type: varchar
+    target_length: 10
+    source_nullable: false
+    target_nullable: false
+    transformation: rtrim
+
+  - name: p_type
+    source_type: varchar
+    source_length: 25
+    target_type: nvarchar
+    target_length: 25
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: p_size
+    source_type: integer
+    target_type: int
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: p_container
+    source_type: char
+    source_length: 10
+    target_type: varchar
+    target_length: 10
+    source_nullable: false
+    target_nullable: false
+    transformation: rtrim
+
+  - name: p_retailprice
+    source_type: numeric
+    source_precision: 15
+    source_scale: 2
+    target_type: decimal
+    target_precision: 15
+    target_scale: 2
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: p_comment
+    source_type: varchar
+    source_length: 23
+    target_type: nvarchar
+    target_length: 23
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: created_at
+    source_type: timestamptz
+    target_type: datetimeoffset
+    target_precision: 7
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: updated_at
+    source_type: timestamptz
+    target_type: datetimeoffset
+    target_precision: 7
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: created_by
+    source_type: varchar
+    source_length: 100
+    target_type: varchar
+    target_length: 100
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: updated_by
+    source_type: varchar
+    source_length: 100
+    target_type: varchar
+    target_length: 100
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: is_deleted
+    source_type: boolean
+    target_type: bit
+    source_nullable: false
+    target_nullable: false
+    transformation: none
+
+  - name: deleted_at
+    source_type: timestamptz
+    target_type: datetimeoffset
+    target_precision: 7
+    source_nullable: true
+    target_nullable: true
+    transformation: none
+
+constraints:
+  primary_key:
+    name: pk_part
+    columns:
+      - p_partkey
+
+  foreign_keys: []
+  unique_constraints: []
+  check_constraints: []
+
+defaults:
+  - column: is_deleted
+    value: false

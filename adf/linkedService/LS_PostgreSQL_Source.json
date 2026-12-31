@@ -1,0 +1,22 @@
+{
+	"name": "LS_PostgreSQL_Source",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"description": "Source connection to local PostgreSQL retail_legacy database",
+		"annotations": [],
+		"type": "PostgreSqlV2",
+		"typeProperties": {
+			"server": "localhost",
+			"port": 5432,
+			"database": "retail_legacy",
+			"username": "postgres",
+			"sslMode": 0,
+			"authenticationType": "Basic",
+			"encryptedCredential": "eyJDcmVkZW50aWFsSWQiOiI2NzY5Y2Q4MS1mZTc3LTQ0MWQtOTMzYS04NTM3ZDhjZjk0NjIiLCJWZXJzaW9uIjoiMi4wIiwiQ2xhc3NUeXBlIjoiTWljcm9zb2Z0LkRhdGFQcm94eS5Db3JlLkludGVyU2VydmljZURhdGFDb250cmFjdC5DcmVkZW50aWFsU1UwNkNZMTQifQ=="
+		},
+		"connectVia": {
+			"referenceName": "SHIR-RetailMigration-Dev",
+			"type": "IntegrationRuntimeReference"
+		}
+	}
+}

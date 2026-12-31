@@ -1,0 +1,16 @@
+{
+	"name": "DS_AzureSQL_Target",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_AzureSQL_Target",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": "retail",
+			"table": "region"
+		}
+	}
+}

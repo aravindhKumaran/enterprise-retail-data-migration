@@ -1,0 +1,6 @@
+{
+	"name": "SHIR-RetailMigration-Dev",
+	"properties": {
+		"type": "SelfHosted"
+	}
+}

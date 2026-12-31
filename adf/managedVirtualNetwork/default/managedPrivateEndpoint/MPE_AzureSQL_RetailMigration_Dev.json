@@ -1,0 +1,7 @@
+{
+	"name": "MPE_AzureSQL_RetailMigration_Dev",
+	"properties": {
+		"privateLinkResourceId": "/subscriptions/b0135912-38e3-4a4b-a94b-b067ceaeac8a/resourceGroups/rg-retailmig-sindia-dev-001/providers/Microsoft.Sql/servers/sql-retailmig-sindia-dev-001",
+		"groupId": "sqlServer"
+	}
+}

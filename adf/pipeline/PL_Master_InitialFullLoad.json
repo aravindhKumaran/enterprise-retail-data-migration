@@ -85,13 +85,14 @@
 				}
 			},
 			{
-				"name": "Stored procedure1",
+				"name": "SP_Finalize_Migration_Run",
 				"type": "SqlServerStoredProcedure",
 				"dependsOn": [
 					{
 						"activity": "Execute_Region_Migration",
 						"dependencyConditions": [
-							"Succeeded"
+							"Succeeded",
+							"Completed"
 						]
 					}
 				],
@@ -104,23 +105,14 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"storedProcedureName": "[retail_ops].[usp_complete_migration_run]",
+					"storedProcedureName": "[retail_ops].[usp_finalize_migration_run]",
 					"storedProcedureParameters": {
 						"migration_run_id": {
-							"value": "",
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
 							"type": "Guid"
-						},
-						"status": {
-							"value": "",
-							"type": "String"
-						},
-						"total_rows_read": {
-							"value": "",
-							"type": "Int64"
-						},
-						"total_rows_written": {
-							"value": "",
-							"type": "Int64"
 						}
 					}
 				},

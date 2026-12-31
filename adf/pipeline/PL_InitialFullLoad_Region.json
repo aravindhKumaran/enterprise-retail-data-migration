@@ -160,6 +160,11 @@
 				]
 			}
 		],
+		"parameters": {
+			"p_migration_run_id": {
+				"type": "string"
+			}
+		},
 		"annotations": []
 	}
 }

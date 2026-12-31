@@ -91,7 +91,6 @@
 					{
 						"activity": "Execute_Region_Migration",
 						"dependencyConditions": [
-							"Succeeded",
 							"Completed"
 						]
 					}

@@ -10,6 +10,7 @@ import yaml
 
 CONTRACTS_DIR = Path(__file__).resolve().parent
 TABLES_DIR = CONTRACTS_DIR / "tables"
+CONFIG_FILE = CONTRACTS_DIR / "migration_config.yaml"
 
 EXPECTED_FILES = [
     "customer.yaml",
@@ -419,14 +420,269 @@ def validate_dependencies(contracts):
                         "does not exist in its contract."
                     )
 
-            # A foreign key must reference a primary key in this
-            # project's current contract design.
             if reference["columns"] != referenced_contract["primary_key"]:
                 errors.append(
                     f"{table_name}.{name}: referenced columns "
                     f"do not match the primary key of "
                     f"'{referenced_table}'."
                 )
+
+    return errors
+
+
+# ---------------------------------------------------------------------
+# MIGRATION CONFIGURATION VALIDATION
+# ---------------------------------------------------------------------
+
+def load_migration_config():
+    if not CONFIG_FILE.exists():
+        raise FileNotFoundError(
+            f"Migration configuration not found: {CONFIG_FILE}"
+        )
+
+    with CONFIG_FILE.open("r", encoding="utf-8-sig") as file:
+        config = yaml.safe_load(file)
+
+    require_mapping(config, "Migration configuration root")
+
+    return config
+
+
+def validate_execution_config(config, contracts):
+    errors = []
+    
+    try:
+        source = config.get("source")
+        target = config.get("target")
+
+        require_mapping(source, "configuration.source")
+        require_mapping(target, "configuration.target")
+
+        for field, expected_value in EXPECTED_SOURCE.items():
+            actual_value = source.get(field)
+
+            if actual_value != expected_value:
+                raise ValueError(
+                    f"configuration.source.{field}: expected "
+                    f"'{expected_value}', found '{actual_value}'."
+                )
+
+        for field, expected_value in EXPECTED_TARGET.items():
+            actual_value = target.get(field)
+
+            if actual_value != expected_value:
+                raise ValueError(
+                    f"configuration.target.{field}: expected "
+                    f"'{expected_value}', found '{actual_value}'."
+                )
+
+        require_non_empty_string(
+            source.get("linked_service"),
+            "configuration.source.linked_service",
+        )
+
+        require_non_empty_string(
+            target.get("linked_service"),
+            "configuration.target.linked_service",
+        )
+
+    except ValueError as exc:
+        errors.append(str(exc))
+
+    execution = config.get("execution")
+
+    try:
+        require_mapping(execution, "execution")
+
+        if execution.get("orchestration") != "metadata_driven":
+            raise ValueError(
+                "execution.orchestration must be 'metadata_driven'."
+            )
+
+        if execution.get("table_execution") != "dependency_order":
+            raise ValueError(
+                "execution.table_execution must be 'dependency_order'."
+            )
+
+        if not isinstance(execution.get("continue_on_table_failure"), bool):
+            raise ValueError(
+                "execution.continue_on_table_failure must be true or false."
+            )
+
+    except ValueError as exc:
+        errors.append(str(exc))
+
+    table_entries = config.get("tables")
+
+    if not isinstance(table_entries, list) or not table_entries:
+        errors.append("configuration.tables must be a non-empty YAML list.")
+        return errors
+
+    configured_tables = {}
+    execution_orders = {}
+
+    for index, entry in enumerate(table_entries):
+        description = f"tables[{index}]"
+
+        try:
+            require_mapping(entry, description)
+
+            name = entry.get("name")
+            require_non_empty_string(name, f"{description}.name")
+
+            contract_path = entry.get("contract")
+            require_non_empty_string(
+                contract_path,
+                f"{description}.contract",
+            )
+
+            enabled = entry.get("enabled")
+
+            if not isinstance(enabled, bool):
+                raise ValueError(
+                    f"{description}.enabled must be true or false."
+                )
+
+            if name in configured_tables:
+                raise ValueError(
+                    f"Duplicate table configuration for '{name}'."
+                )
+
+            expected_contract_path = f"tables/{name}.yaml"
+
+            if contract_path != expected_contract_path:
+                raise ValueError(
+                    f"Table '{name}': expected contract path "
+                    f"'{expected_contract_path}', found '{contract_path}'."
+                )
+
+            if name not in contracts:
+                raise ValueError(
+                    f"Table '{name}' has no successfully loaded contract."
+                )
+
+            execution_order = entry.get("execution_order")
+
+            if (
+                not isinstance(execution_order, int)
+                or isinstance(execution_order, bool)
+                or execution_order <= 0
+            ):
+                raise ValueError(
+                    f"Table '{name}': execution_order must be "
+                    "a positive integer."
+                )
+
+            if execution_order in execution_orders:
+                raise ValueError(
+                    f"Duplicate execution_order {execution_order}: "
+                    f"tables '{execution_orders[execution_order]}' "
+                    f"and '{name}'."
+                )
+
+            configured_tables[name] = {
+                "enabled": enabled,
+                "execution_order": execution_order,
+            }
+
+            execution_orders[execution_order] = name
+
+        except ValueError as exc:
+            errors.append(str(exc))
+
+    # Every contract must be represented in the migration configuration.
+
+    missing_tables = set(contracts) - set(configured_tables)
+
+    for name in sorted(missing_tables):
+        errors.append(
+            f"Contract '{name}' is missing from migration_config.yaml."
+        )
+
+    unexpected_tables = set(configured_tables) - set(contracts)
+
+    for name in sorted(unexpected_tables):
+        errors.append(
+            f"Configured table '{name}' has no valid table contract."
+        )
+
+    enabled_tables = {
+        name: details
+        for name, details in configured_tables.items()
+        if details["enabled"]
+    }
+
+    # Enabled tables must have a continuous sequence starting at 1.
+
+    enabled_orders = sorted(
+        details["execution_order"]
+        for details in enabled_tables.values()
+    )
+
+    expected_orders = list(range(1, len(enabled_tables) + 1))
+
+    if enabled_orders != expected_orders:
+        errors.append(
+            "Enabled table execution_order values must form a "
+            f"continuous sequence starting at 1. "
+            f"Expected {expected_orders}, found {enabled_orders}."
+        )
+
+    # Validate execution order against foreign-key dependencies.
+
+    for table_name, details in enabled_tables.items():
+        contract = contracts.get(table_name)
+
+        if not contract:
+            continue
+
+        child_order = details["execution_order"]
+
+        for foreign_key in contract["foreign_keys"]:
+            reference = foreign_key["references"]
+            parent_table = reference["table"]
+
+            if parent_table not in configured_tables:
+                continue
+
+            parent_details = configured_tables[parent_table]
+
+            if not parent_details["enabled"]:
+                errors.append(
+                    f"{table_name}.{foreign_key['name']}: referenced "
+                    f"parent table '{parent_table}' is disabled, "
+                    "but the child table is enabled."
+                )
+                continue
+
+            parent_order = parent_details["execution_order"]
+
+            if parent_order >= child_order:
+                errors.append(
+                    f"Dependency order violation: parent table "
+                    f"'{parent_table}' (order {parent_order}) must "
+                    f"execute before child table '{table_name}' "
+                    f"(order {child_order})."
+                )
+
+    if not errors:
+        ordered_tables = sorted(
+            enabled_tables.items(),
+            key=lambda item: item[1]["execution_order"],
+        )
+
+        print("[PASS] Migration configuration structure")
+        print("[PASS] Source and target configuration")
+        print("[PASS] Table contract references")
+        print("[PASS] Execution order uniqueness and continuity")
+        print("[PASS] Foreign-key dependency execution order")
+
+        print("Configured execution sequence:")
+
+        for table_name, details in ordered_tables:
+            print(
+                f"  {details['execution_order']}. {table_name}"
+            )
 
     return errors
 
@@ -447,7 +703,7 @@ def main():
         print(f"[FAIL] Contracts directory not found: {TABLES_DIR}")
         return 1
 
-    # Check expected files and validate each contract.
+    # Load and validate individual contracts.
 
     for filename in EXPECTED_FILES:
         file_path = TABLES_DIR / filename
@@ -502,8 +758,7 @@ def main():
             f"{filename}"
         )
 
-    # Validate cross-table relationships only if all expected
-    # contracts were successfully loaded.
+    # Validate cross-table relationships.
 
     if len(contracts) == len(EXPECTED_FILES):
         dependency_errors = validate_dependencies(contracts)
@@ -516,6 +771,40 @@ def main():
         else:
             print("[PASS] Cross-table foreign-key dependencies")
 
+    else:
+        print(
+            "[SKIP] Cross-table dependency validation: "
+            "not all contracts loaded successfully."
+        )
+
+    # Validate migration configuration only when all contracts
+    # have loaded successfully.
+
+    if len(contracts) == len(EXPECTED_FILES):
+        try:
+            config = load_migration_config()
+
+            config_errors = validate_execution_config(
+                config,
+                contracts,
+            )
+
+            if config_errors:
+                failed = True
+
+                for error in config_errors:
+                    print(f"[FAIL] Configuration validation - {error}")
+
+        except Exception as exc:
+            print(f"[FAIL] Migration configuration - {exc}")
+            failed = True
+
+    else:
+        print(
+            "[SKIP] Migration configuration validation: "
+            "not all contracts loaded successfully."
+        )
+
     print("-" * 70)
 
     if failed:
@@ -523,8 +812,8 @@ def main():
         return 1
 
     print(
-        f"RESULT: PASSED - All {len(contracts)} contracts "
-        "passed structural and dependency validation."
+        f"RESULT: PASSED - All {len(contracts)} contracts and "
+        "migration configuration passed validation."
     )
 
     print("=" * 70)

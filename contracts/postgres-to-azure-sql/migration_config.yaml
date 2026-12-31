@@ -1,3 +1,4 @@
+
 project:
   name: retail_data_platform_modernization
   organization: global_retail_corporation
@@ -42,34 +43,42 @@ load:
     timestamp_column: deleted_at
 
 tables:
+  - name: part
+    contract: tables/part.yaml
+    enabled: true
+    execution_order: 1
+
   - name: region
     contract: tables/region.yaml
     enabled: true
+    execution_order: 2
 
   - name: nation
     contract: tables/nation.yaml
     enabled: true
-
-  - name: supplier
-    contract: tables/supplier.yaml
-    enabled: true
-
-  - name: part
-    contract: tables/part.yaml
-    enabled: true
+    execution_order: 3
 
   - name: customer
     contract: tables/customer.yaml
     enabled: true
+    execution_order: 4
 
-  - name: partsupp
-    contract: tables/partsupp.yaml
+  - name: supplier
+    contract: tables/supplier.yaml
     enabled: true
+    execution_order: 5
 
   - name: orders
     contract: tables/orders.yaml
     enabled: true
+    execution_order: 6
+
+  - name: partsupp
+    contract: tables/partsupp.yaml
+    enabled: true
+    execution_order: 7
 
   - name: lineitem
     contract: tables/lineitem.yaml
     enabled: true
+    execution_order: 8

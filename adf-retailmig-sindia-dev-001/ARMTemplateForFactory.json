@@ -517,6 +517,42 @@
 						"type": "SqlServerStoredProcedure",
 						"dependsOn": [
 							{
+								"activity": "SP_Recover_Incomplete_Table_Audits",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"storedProcedureName": "[[retail_ops].[usp_finalize_migration_run]",
+							"storedProcedureParameters": {
+								"migration_run_id": {
+									"value": {
+										"value": "@pipeline().RunId",
+										"type": "Expression"
+									},
+									"type": "Guid"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AzureSQL_Target",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "SP_Recover_Incomplete_Table_Audits",
+						"type": "SqlServerStoredProcedure",
+						"dependsOn": [
+							{
 								"activity": "Execute_Region_Migration",
 								"dependencyConditions": [
 									"Completed"
@@ -532,7 +568,7 @@
 						},
 						"userProperties": [],
 						"typeProperties": {
-							"storedProcedureName": "[[retail_ops].[usp_finalize_migration_run]",
+							"storedProcedureName": "[[retail_ops].[usp_recover_incomplete_table_audits]",
 							"storedProcedureParameters": {
 								"migration_run_id": {
 									"value": {

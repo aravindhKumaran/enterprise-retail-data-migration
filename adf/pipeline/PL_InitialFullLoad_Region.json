@@ -6,7 +6,14 @@
 				"name": "Copy_Region_PostgreSQL_To_AzureSQL",
 				"description": "Initial full load of region reference data from PostgreSQL to Azure SQL",
 				"type": "Copy",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "SP_Start_Table_Audit",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 0,
@@ -158,6 +165,51 @@
 						"type": "DatasetReference"
 					}
 				]
+			},
+			{
+				"name": "SP_Start_Table_Audit",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[retail_ops].[usp_start_migration_table_audit]",
+					"storedProcedureParameters": {
+						"migration_run_id": {
+							"value": {
+								"value": "@pipeline().parameters.p_migration_run_id",
+								"type": "Expression"
+							},
+							"type": "Guid"
+						},
+						"source_schema": {
+							"value": "tpch",
+							"type": "String"
+						},
+						"source_table": {
+							"value": "region",
+							"type": "String"
+						},
+						"target_schema": {
+							"value": "retail",
+							"type": "String"
+						},
+						"target_table": {
+							"value": "region",
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_AzureSQL_Target",
+					"type": "LinkedServiceReference"
+				}
 			}
 		],
 		"parameters": {

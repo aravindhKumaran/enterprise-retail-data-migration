@@ -1,0 +1,16 @@
+{
+	"name": "DS_PostgreSQL_Source",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_PostgreSQL_Source",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "PostgreSqlV2Table",
+		"schema": [],
+		"typeProperties": {
+			"schema": "tpch",
+			"table": "region"
+		}
+	}
+}

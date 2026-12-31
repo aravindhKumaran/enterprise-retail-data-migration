@@ -62,7 +62,14 @@
 						"name": "Copy_Region_PostgreSQL_To_AzureSQL",
 						"description": "Initial full load of region reference data from PostgreSQL to Azure SQL",
 						"type": "Copy",
-						"dependsOn": [],
+						"dependsOn": [
+							{
+								"activity": "SP_Start_Table_Audit",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
 						"policy": {
 							"timeout": "0.12:00:00",
 							"retry": 0,
@@ -216,6 +223,331 @@
 								"parameters": {}
 							}
 						]
+					},
+					{
+						"name": "SP_Start_Table_Audit",
+						"type": "SqlServerStoredProcedure",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"storedProcedureName": "[[retail_ops].[usp_start_migration_table_audit]",
+							"storedProcedureParameters": {
+								"migration_run_id": {
+									"value": {
+										"value": "@pipeline().parameters.p_migration_run_id",
+										"type": "Expression"
+									},
+									"type": "Guid"
+								},
+								"source_schema": {
+									"value": "tpch",
+									"type": "String"
+								},
+								"source_table": {
+									"value": "region",
+									"type": "String"
+								},
+								"target_schema": {
+									"value": "retail",
+									"type": "String"
+								},
+								"target_table": {
+									"value": "region",
+									"type": "String"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AzureSQL_Target",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "SP_Complete_Table_Audit_Success",
+						"type": "SqlServerStoredProcedure",
+						"dependsOn": [
+							{
+								"activity": "Copy_Region_PostgreSQL_To_AzureSQL",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"storedProcedureName": "[[retail_ops].[usp_complete_migration_table_audit]",
+							"storedProcedureParameters": {
+								"migration_run_id": {
+									"value": {
+										"value": "@pipeline().parameters.p_migration_run_id",
+										"type": "Expression"
+									},
+									"type": "Guid"
+								},
+								"rows_read": {
+									"value": {
+										"value": "@activity('Copy_Region_PostgreSQL_To_AzureSQL').output.rowsRead",
+										"type": "Expression"
+									},
+									"type": "Int64"
+								},
+								"rows_written": {
+									"value": {
+										"value": "@activity('Copy_Region_PostgreSQL_To_AzureSQL').output.rowsCopied",
+										"type": "Expression"
+									},
+									"type": "Int64"
+								},
+								"source_schema": {
+									"value": "tpch",
+									"type": "String"
+								},
+								"source_table": {
+									"value": "region",
+									"type": "String"
+								},
+								"status": {
+									"value": "SUCCEEDED",
+									"type": "String"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AzureSQL_Target",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "SP_Complete_Table_Audit_Failure",
+						"type": "SqlServerStoredProcedure",
+						"dependsOn": [
+							{
+								"activity": "Copy_Region_PostgreSQL_To_AzureSQL",
+								"dependencyConditions": [
+									"Failed"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"storedProcedureName": "[[retail_ops].[usp_complete_migration_table_audit]",
+							"storedProcedureParameters": {
+								"error_code": {
+									"value": {
+										"value": "@activity('Copy_Region_PostgreSQL_To_AzureSQL').error.errorCode",
+										"type": "Expression"
+									},
+									"type": "String"
+								},
+								"error_message": {
+									"value": {
+										"value": "@activity('Copy_Region_PostgreSQL_To_AzureSQL').error.message",
+										"type": "Expression"
+									},
+									"type": "String"
+								},
+								"migration_run_id": {
+									"value": {
+										"value": "@pipeline().parameters.p_migration_run_id",
+										"type": "Expression"
+									},
+									"type": "Guid"
+								},
+								"rows_read": {
+									"value": {
+										"value": "@coalesce(activity('Copy_Region_PostgreSQL_To_AzureSQL').output.rowsRead,0)",
+										"type": "Expression"
+									},
+									"type": "Int64"
+								},
+								"rows_written": {
+									"value": {
+										"value": "@coalesce(activity('Copy_Region_PostgreSQL_To_AzureSQL').output.rowsCopied, 0)",
+										"type": "Expression"
+									},
+									"type": "Int64"
+								},
+								"source_schema": {
+									"value": "tpch",
+									"type": "String"
+								},
+								"source_table": {
+									"value": "region",
+									"type": "String"
+								},
+								"status": {
+									"value": "FAILED",
+									"type": "String"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AzureSQL_Target",
+							"type": "LinkedServiceReference"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"p_migration_run_id": {
+						"type": "string"
+					}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/DS_PostgreSQL_Source')]",
+				"[concat(variables('factoryId'), '/datasets/DS_AzureSQL_Target')]",
+				"[concat(variables('factoryId'), '/linkedServices/LS_AzureSQL_Target')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/PL_Master_InitialFullLoad')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "SP_Start_Migration_Run",
+						"type": "SqlServerStoredProcedure",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"storedProcedureName": "[[retail_ops].[usp_start_migration_run]",
+							"storedProcedureParameters": {
+								"migration_name": {
+									"value": "Retail PostgreSQL to Azure SQL",
+									"type": "String"
+								},
+								"migration_run_id": {
+									"value": {
+										"value": "@pipeline().RunId",
+										"type": "Expression"
+									},
+									"type": "Guid"
+								},
+								"migration_type": {
+									"value": "FULL",
+									"type": "String"
+								},
+								"source_database": {
+									"value": "retail_legacy",
+									"type": "String"
+								},
+								"source_system": {
+									"value": "PostgreSQL",
+									"type": "String"
+								},
+								"target_database": {
+									"value": "retail_modernized",
+									"type": "String"
+								},
+								"target_system": {
+									"value": "Azure SQL",
+									"type": "String"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AzureSQL_Target",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "Execute_Region_Migration",
+						"type": "ExecutePipeline",
+						"dependsOn": [
+							{
+								"activity": "SP_Start_Migration_Run",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"pipeline": {
+								"referenceName": "PL_InitialFullLoad_Region",
+								"type": "PipelineReference"
+							},
+							"waitOnCompletion": true,
+							"parameters": {
+								"p_migration_run_id": {
+									"value": "@pipeline().RunId",
+									"type": "Expression"
+								}
+							}
+						}
+					},
+					{
+						"name": "SP_Finalize_Migration_Run",
+						"type": "SqlServerStoredProcedure",
+						"dependsOn": [
+							{
+								"activity": "Execute_Region_Migration",
+								"dependencyConditions": [
+									"Succeeded",
+									"Completed"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"storedProcedureName": "[[retail_ops].[usp_finalize_migration_run]",
+							"storedProcedureParameters": {
+								"migration_run_id": {
+									"value": {
+										"value": "@pipeline().RunId",
+										"type": "Expression"
+									},
+									"type": "Guid"
+								}
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "LS_AzureSQL_Target",
+							"type": "LinkedServiceReference"
+						}
 					}
 				],
 				"policy": {
@@ -224,8 +556,8 @@
 				"annotations": []
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/DS_PostgreSQL_Source')]",
-				"[concat(variables('factoryId'), '/datasets/DS_AzureSQL_Target')]"
+				"[concat(variables('factoryId'), '/linkedServices/LS_AzureSQL_Target')]",
+				"[concat(variables('factoryId'), '/pipelines/PL_InitialFullLoad_Region')]"
 			]
 		},
 		{

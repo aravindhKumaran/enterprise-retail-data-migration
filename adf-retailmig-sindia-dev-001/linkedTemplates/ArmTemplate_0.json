@@ -1,0 +1,395 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "adf-retailmig-sindia-dev-001"
+		},
+		"LS_PostgreSQL_Source_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'LS_PostgreSQL_Source'"
+		},
+		"LS_AzureSQL_Target_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'LS_AzureSQL_Target'"
+		},
+		"LS_PostgreSQL_Source_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "localhost"
+		},
+		"LS_PostgreSQL_Source_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "retail_legacy"
+		},
+		"LS_PostgreSQL_Source_properties_typeProperties_username": {
+			"type": "string",
+			"defaultValue": "postgres"
+		},
+		"MPE_AzureSQL_RetailMigration_Dev_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/b0135912-38e3-4a4b-a94b-b067ceaeac8a/resourceGroups/rg-retailmig-sindia-dev-001/providers/Microsoft.Sql/servers/sql-retailmig-sindia-dev-001"
+		},
+		"MPE_AzureSQL_RetailMigration_Dev_properties_groupId": {
+			"type": "string",
+			"defaultValue": "sqlServer"
+		},
+		"LS_AzureSQL_Target_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "sql-retailmig-sindia-dev-001.database.windows.net"
+		},
+		"LS_AzureSQL_Target_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "retail_modernized"
+		},
+		"LS_AzureSQL_Target_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "azureServer"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/SHIR-RetailMigration-Dev')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "SelfHosted",
+				"typeProperties": {}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks",
+			"apiVersion": "2018-06-01",
+			"properties": {},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/LS_PostgreSQL_Source')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Source connection to local PostgreSQL retail_legacy database",
+				"annotations": [],
+				"type": "PostgreSqlV2",
+				"typeProperties": {
+					"server": "[parameters('LS_PostgreSQL_Source_properties_typeProperties_server')]",
+					"port": 5432,
+					"database": "[parameters('LS_PostgreSQL_Source_properties_typeProperties_database')]",
+					"username": "[parameters('LS_PostgreSQL_Source_properties_typeProperties_username')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('LS_PostgreSQL_Source_password')]"
+					},
+					"sslMode": 0,
+					"authenticationType": "Basic"
+				},
+				"connectVia": {
+					"referenceName": "SHIR-RetailMigration-Dev",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/SHIR-RetailMigration-Dev')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/AzureIR-RetailMigration-Dev')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Managed",
+				"description": "Azure-managed integration runtime for data movement to Azure SQL Database",
+				"typeProperties": {
+					"computeProperties": {
+						"location": "South India",
+						"dataFlowProperties": {
+							"computeType": "General",
+							"coreCount": 8,
+							"timeToLive": 10,
+							"cleanup": false,
+							"customProperties": []
+						},
+						"pipelineExternalComputeScaleProperties": {
+							"timeToLive": 60,
+							"numberOfPipelineNodes": 1,
+							"numberOfExternalNodes": 1
+						}
+					}
+				},
+				"managedVirtualNetwork": {
+					"type": "ManagedVirtualNetworkReference",
+					"referenceName": "default"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/MPE_AzureSQL_RetailMigration_Dev')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('MPE_AzureSQL_RetailMigration_Dev_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('MPE_AzureSQL_RetailMigration_Dev_properties_groupId')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DS_PostgreSQL_Source')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "LS_PostgreSQL_Source",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "PostgreSqlV2Table",
+				"schema": [],
+				"typeProperties": {
+					"schema": "tpch",
+					"table": "region"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/LS_PostgreSQL_Source')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/LS_AzureSQL_Target')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Target connection to Azure SQL retail_modernized database through ADF Managed Private Endpoint",
+				"annotations": [],
+				"type": "AzureSqlDatabase",
+				"typeProperties": {
+					"server": "[parameters('LS_AzureSQL_Target_properties_typeProperties_server')]",
+					"database": "[parameters('LS_AzureSQL_Target_properties_typeProperties_database')]",
+					"encrypt": "mandatory",
+					"trustServerCertificate": false,
+					"hostNameInCertificate": "*.database.windows.net",
+					"authenticationType": "SQL",
+					"userName": "[parameters('LS_AzureSQL_Target_properties_typeProperties_userName')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('LS_AzureSQL_Target_password')]"
+					}
+				},
+				"connectVia": {
+					"referenceName": "AzureIR-RetailMigration-Dev",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/AzureIR-RetailMigration-Dev')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DS_AzureSQL_Target')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "LS_AzureSQL_Target",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [],
+				"typeProperties": {
+					"schema": "retail",
+					"table": "region"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/LS_AzureSQL_Target')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/PL_InitialFullLoad_Region')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Copy_Region_PostgreSQL_To_AzureSQL",
+						"description": "Initial full load of region reference data from PostgreSQL to Azure SQL",
+						"type": "Copy",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "PostgreSqlV2Source",
+								"query": "SELECT\n    r_regionkey,\n    TRIM(r_name) AS r_name,\n    r_comment,\n    created_at,\n    updated_at,\n    created_by,\n    updated_by,\n    is_deleted,\n    deleted_at\nFROM tpch.region;",
+								"queryTimeout": "02:00:00"
+							},
+							"sink": {
+								"type": "AzureSqlSink",
+								"writeBehavior": "insert",
+								"sqlWriterUseTableLock": false
+							},
+							"enableStaging": false,
+							"translator": {
+								"type": "TabularTranslator",
+								"mappings": [
+									{
+										"source": {
+											"name": "r_regionkey",
+											"type": "Int32",
+											"physicalType": "integer"
+										},
+										"sink": {
+											"name": "r_regionkey",
+											"type": "Int32",
+											"physicalType": "int"
+										}
+									},
+									{
+										"source": {
+											"name": "r_name",
+											"type": "String",
+											"physicalType": "character"
+										},
+										"sink": {
+											"name": "r_name",
+											"type": "String",
+											"physicalType": "varchar"
+										}
+									},
+									{
+										"source": {
+											"name": "r_comment",
+											"type": "String",
+											"physicalType": "character varying"
+										},
+										"sink": {
+											"name": "r_comment",
+											"type": "String",
+											"physicalType": "nvarchar"
+										}
+									},
+									{
+										"source": {
+											"name": "created_at",
+											"type": "DateTime",
+											"physicalType": "timestamp with time zone"
+										},
+										"sink": {
+											"name": "created_at",
+											"type": "DateTimeOffset",
+											"physicalType": "datetimeoffset"
+										}
+									},
+									{
+										"source": {
+											"name": "updated_at",
+											"type": "DateTime",
+											"physicalType": "timestamp with time zone"
+										},
+										"sink": {
+											"name": "updated_at",
+											"type": "DateTimeOffset",
+											"physicalType": "datetimeoffset"
+										}
+									},
+									{
+										"source": {
+											"name": "created_by",
+											"type": "String",
+											"physicalType": "character varying"
+										},
+										"sink": {
+											"name": "created_by",
+											"type": "String",
+											"physicalType": "varchar"
+										}
+									},
+									{
+										"source": {
+											"name": "updated_by",
+											"type": "String",
+											"physicalType": "character varying"
+										},
+										"sink": {
+											"name": "updated_by",
+											"type": "String",
+											"physicalType": "varchar"
+										}
+									},
+									{
+										"source": {
+											"name": "is_deleted",
+											"type": "Boolean",
+											"physicalType": "boolean"
+										},
+										"sink": {
+											"name": "is_deleted",
+											"type": "Boolean",
+											"physicalType": "bit"
+										}
+									},
+									{
+										"source": {
+											"name": "deleted_at",
+											"type": "DateTime",
+											"physicalType": "timestamp with time zone"
+										},
+										"sink": {
+											"name": "deleted_at",
+											"type": "DateTimeOffset",
+											"physicalType": "datetimeoffset"
+										}
+									}
+								],
+								"typeConversion": true,
+								"typeConversionSettings": {
+									"allowDataTruncation": true,
+									"treatBooleanAsNumber": false
+								}
+							}
+						},
+						"inputs": [
+							{
+								"referenceName": "DS_PostgreSQL_Source",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						],
+						"outputs": [
+							{
+								"referenceName": "DS_AzureSQL_Target",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						]
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/DS_PostgreSQL_Source')]",
+				"[concat(variables('factoryId'), '/datasets/DS_AzureSQL_Target')]"
+			]
+		}
+	]
+}

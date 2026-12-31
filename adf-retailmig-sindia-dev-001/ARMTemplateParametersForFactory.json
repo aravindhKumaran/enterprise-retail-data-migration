@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adf-retailmig-sindia-dev-001"
+		},
+		"LS_AzureSQL_Target_password": {
+			"value": ""
+		},
+		"LS_PostgreSQL_Source_password": {
+			"value": ""
+		},
+		"LS_AzureSQL_Target_properties_typeProperties_server": {
+			"value": "sql-retailmig-sindia-dev-001.database.windows.net"
+		},
+		"LS_AzureSQL_Target_properties_typeProperties_database": {
+			"value": "retail_modernized"
+		},
+		"LS_AzureSQL_Target_properties_typeProperties_userName": {
+			"value": "azureServer"
+		},
+		"LS_PostgreSQL_Source_properties_typeProperties_server": {
+			"value": "localhost"
+		},
+		"LS_PostgreSQL_Source_properties_typeProperties_database": {
+			"value": "retail_legacy"
+		},
+		"LS_PostgreSQL_Source_properties_typeProperties_username": {
+			"value": "postgres"
+		},
+		"MPE_AzureSQL_RetailMigration_Dev_properties_privateLinkResourceId": {
+			"value": "/subscriptions/b0135912-38e3-4a4b-a94b-b067ceaeac8a/resourceGroups/rg-retailmig-sindia-dev-001/providers/Microsoft.Sql/servers/sql-retailmig-sindia-dev-001"
+		},
+		"MPE_AzureSQL_RetailMigration_Dev_properties_groupId": {
+			"value": "sqlServer"
+		}
+	}
+}

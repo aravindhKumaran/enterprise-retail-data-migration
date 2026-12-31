@@ -339,7 +339,7 @@
 							"type": "String"
 						},
 						"status": {
-							"value": "FAILED",
+							"value": "INVALID_TEST_STATUS",
 							"type": "String"
 						}
 					}

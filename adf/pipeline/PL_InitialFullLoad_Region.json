@@ -25,7 +25,7 @@
 				"typeProperties": {
 					"source": {
 						"type": "PostgreSqlV2Source",
-						"query": "SELECT\n    r_regionkey,\n    TRIM(r_name) AS r_name,\n    r_comment,\n    created_at,\n    updated_at,\n    created_by,\n    updated_by,\n    is_deleted,\n    deleted_at\nFROM tpch.region;",
+						"query": "@concat(\n'SELECT\n    r_regionkey,\n    TRIM(r_name) AS r_name,\n    r_comment,\n    created_at,\n    updated_at,\n    created_by,\n    updated_by,\n    is_deleted,\n    deleted_at\nFROM \"',\npipeline().parameters.SourceSchema,\n'\".\"',\npipeline().parameters.SourceTable,\n'\";'\n)",
 						"queryTimeout": "02:00:00"
 					},
 					"sink": {
@@ -158,14 +158,31 @@
 						"referenceName": "DS_PostgreSQL_Source",
 						"type": "DatasetReference",
 						"parameters": {
-							"SchemaName": "tpch"
+							"SchemaName": {
+								"value": "@pipeline().parameters.SourceSchema",
+								"type": "Expression"
+							},
+							"TableName": {
+								"value": "@pipeline().parameters.SourceTable",
+								"type": "Expression"
+							}
 						}
 					}
 				],
 				"outputs": [
 					{
 						"referenceName": "DS_AzureSQL_Target",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"SchemaName": {
+								"value": "@pipeline().parameters.TargetSchema",
+								"type": "Expression"
+							},
+							"TableName": {
+								"value": "@pipeline().parameters.TargetTable",
+								"type": "Expression"
+							}
+						}
 					}
 				]
 			},
@@ -356,6 +373,22 @@
 		"parameters": {
 			"p_migration_run_id": {
 				"type": "string"
+			},
+			"SourceSchema": {
+				"type": "string",
+				"defaultValue": "tpch"
+			},
+			"SourceTable": {
+				"type": "string",
+				"defaultValue": "region"
+			},
+			"TargetSchema": {
+				"type": "string",
+				"defaultValue": "retail"
+			},
+			"TargetTable": {
+				"type": "string",
+				"defaultValue": "region"
 			}
 		},
 		"annotations": []

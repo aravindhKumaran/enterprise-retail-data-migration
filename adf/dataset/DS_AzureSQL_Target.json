@@ -5,12 +5,28 @@
 			"referenceName": "LS_AzureSQL_Target",
 			"type": "LinkedServiceReference"
 		},
+		"parameters": {
+			"SchemaName": {
+				"type": "string",
+				"defaultValue": "retail"
+			},
+			"TableName": {
+				"type": "string",
+				"defaultValue": "region"
+			}
+		},
 		"annotations": [],
 		"type": "AzureSqlTable",
 		"schema": [],
 		"typeProperties": {
-			"schema": "retail",
-			"table": "region"
+			"schema": {
+				"value": "@dataset().SchemaName",
+				"type": "Expression"
+			},
+			"table": {
+				"value": "@dataset().TableName",
+				"type": "Expression"
+			}
 		}
 	}
 }

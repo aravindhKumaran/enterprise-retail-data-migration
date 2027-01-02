@@ -5,12 +5,28 @@
 			"referenceName": "LS_PostgreSQL_Source",
 			"type": "LinkedServiceReference"
 		},
+		"parameters": {
+			"SchemaName": {
+				"type": "string",
+				"defaultValue": "tpch"
+			},
+			"TableName": {
+				"type": "string",
+				"defaultValue": "region"
+			}
+		},
 		"annotations": [],
 		"type": "PostgreSqlV2Table",
 		"schema": [],
 		"typeProperties": {
-			"schema": "tpch",
-			"table": "region"
+			"schema": {
+				"value": "@dataset().SchemaName",
+				"type": "Expression"
+			},
+			"table": {
+				"value": "@dataset().TableName",
+				"type": "Expression"
+			}
 		}
 	}
 }

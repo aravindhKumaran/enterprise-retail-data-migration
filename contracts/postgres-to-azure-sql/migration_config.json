@@ -1,0 +1,82 @@
+
+{
+  "config_version": "1.0",
+
+  "migration": {
+    "name": "postgres_to_azure_sql",
+    "mode": "offline",
+    "strategy": "full_load"
+  },
+
+  "source": {
+    "database": "retail_legacy",
+    "schema": "tpch",
+    "linked_service": "LS_PostgreSQL_Source",
+    "consistency": "frozen_snapshot"
+  },
+
+  "target": {
+    "database": "retail_modernized",
+    "schema": "retail",
+    "linked_service": "LS_AzureSQL_Target"
+  },
+
+  "execution": {
+    "table_execution": "dependency_order",
+    "continue_on_table_failure": false,
+    "prevent_concurrent_runs": true
+  },
+
+  "staging": {
+    "schema": "staging",
+    "isolation": "migration_run"
+  },
+
+  "promotion": {
+    "strategy": "controlled_full_load",
+    "validate_before_promotion": true
+  },
+
+  "tables": [
+    {
+      "name": "part",
+      "contract": "tables/part.json",
+      "enabled": true
+    },
+    {
+      "name": "region",
+      "contract": "tables/region.json",
+      "enabled": true
+    },
+    {
+      "name": "nation",
+      "contract": "tables/nation.json",
+      "enabled": true
+    },
+    {
+      "name": "customer",
+      "contract": "tables/customer.json",
+      "enabled": true
+    },
+    {
+      "name": "supplier",
+      "contract": "tables/supplier.json",
+      "enabled": true
+    },
+    {
+      "name": "orders",
+      "contract": "tables/orders.json",
+      "enabled": true
+    },
+    {
+      "name": "partsupp",
+      "contract": "tables/partsupp.json",
+      "enabled": true
+    },
+    {
+      "name": "lineitem",
+      "contract": "tables/lineitem.json",
+      "enabled": true
+    }
+  ]
+}

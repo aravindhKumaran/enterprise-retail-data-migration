@@ -1,0 +1,257 @@
+
+{
+  "contract": {
+    "name": "lineitem",
+    "version": "1.0"
+  },
+  "source": {
+    "table": "lineitem"
+  },
+  "target": {
+    "table": "lineitem"
+  },
+  "columns": [
+    {
+      "name": "l_orderkey",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_partkey",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_suppkey",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_linenumber",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_quantity",
+      "source_type": "numeric",
+      "source_precision": 15,
+      "source_scale": 2,
+      "target_type": "decimal",
+      "target_precision": 15,
+      "target_scale": 2,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_extendedprice",
+      "source_type": "numeric",
+      "source_precision": 15,
+      "source_scale": 2,
+      "target_type": "decimal",
+      "target_precision": 15,
+      "target_scale": 2,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_discount",
+      "source_type": "numeric",
+      "source_precision": 15,
+      "source_scale": 2,
+      "target_type": "decimal",
+      "target_precision": 15,
+      "target_scale": 2,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_tax",
+      "source_type": "numeric",
+      "source_precision": 15,
+      "source_scale": 2,
+      "target_type": "decimal",
+      "target_precision": 15,
+      "target_scale": 2,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_returnflag",
+      "source_type": "char",
+      "source_length": 1,
+      "target_type": "varchar",
+      "target_length": 1,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_linestatus",
+      "source_type": "char",
+      "source_length": 1,
+      "target_type": "varchar",
+      "target_length": 1,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_shipdate",
+      "source_type": "date",
+      "target_type": "date",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_commitdate",
+      "source_type": "date",
+      "target_type": "date",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_receiptdate",
+      "source_type": "date",
+      "target_type": "date",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_shipinstruct",
+      "source_type": "char",
+      "source_length": 25,
+      "target_type": "varchar",
+      "target_length": 25,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_shipmode",
+      "source_type": "char",
+      "source_length": 10,
+      "target_type": "varchar",
+      "target_length": 10,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "l_comment",
+      "source_type": "varchar",
+      "source_length": 44,
+      "target_type": "nvarchar",
+      "target_length": 44,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "created_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "updated_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "created_by",
+      "source_type": "varchar",
+      "source_length": 100,
+      "target_type": "varchar",
+      "target_length": 100,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "updated_by",
+      "source_type": "varchar",
+      "source_length": 100,
+      "target_type": "varchar",
+      "target_length": 100,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "is_deleted",
+      "source_type": "boolean",
+      "target_type": "bit",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "deleted_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": true,
+      "target_nullable": true
+    }
+  ],
+  "constraints": {
+    "primary_key": {
+      "name": "pk_lineitem",
+      "columns": [
+        "l_orderkey",
+        "l_linenumber"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "name": "fk_lineitem_orders",
+        "columns": [
+          "l_orderkey"
+        ],
+        "references": {
+          "table": "orders",
+          "columns": [
+            "o_orderkey"
+          ]
+        }
+      },
+      {
+        "name": "fk_lineitem_partsupp",
+        "columns": [
+          "l_partkey",
+          "l_suppkey"
+        ],
+        "references": {
+          "table": "partsupp",
+          "columns": [
+            "ps_partkey",
+            "ps_suppkey"
+          ]
+        }
+      },
+      {
+        "name": "fk_lineitem_part",
+        "columns": [
+          "l_partkey"
+        ],
+        "references": {
+          "table": "part",
+          "columns": [
+            "p_partkey"
+          ]
+        }
+      }
+    ]
+  },
+  "defaults": [
+    {
+      "column": "is_deleted",
+      "value": false
+    }
+  ]
+}

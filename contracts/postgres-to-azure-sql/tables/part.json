@@ -1,0 +1,158 @@
+
+{
+  "contract": {
+    "name": "part",
+    "version": "1.0"
+  },
+  "source": {
+    "table": "part"
+  },
+  "target": {
+    "table": "part"
+  },
+  "columns": [
+    {
+      "name": "p_partkey",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "p_name",
+      "source_type": "varchar",
+      "source_length": 55,
+      "target_type": "nvarchar",
+      "target_length": 55,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "p_mfgr",
+      "source_type": "char",
+      "source_length": 25,
+      "target_type": "varchar",
+      "target_length": 25,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "p_brand",
+      "source_type": "char",
+      "source_length": 10,
+      "target_type": "varchar",
+      "target_length": 10,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "p_type",
+      "source_type": "varchar",
+      "source_length": 25,
+      "target_type": "nvarchar",
+      "target_length": 25,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "p_size",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "p_container",
+      "source_type": "char",
+      "source_length": 10,
+      "target_type": "varchar",
+      "target_length": 10,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "p_retailprice",
+      "source_type": "numeric",
+      "source_precision": 15,
+      "source_scale": 2,
+      "target_type": "decimal",
+      "target_precision": 15,
+      "target_scale": 2,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "p_comment",
+      "source_type": "varchar",
+      "source_length": 23,
+      "target_type": "nvarchar",
+      "target_length": 23,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "created_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "updated_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "created_by",
+      "source_type": "varchar",
+      "source_length": 100,
+      "target_type": "varchar",
+      "target_length": 100,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "updated_by",
+      "source_type": "varchar",
+      "source_length": 100,
+      "target_type": "varchar",
+      "target_length": 100,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "is_deleted",
+      "source_type": "boolean",
+      "target_type": "bit",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "deleted_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": true,
+      "target_nullable": true
+    }
+  ],
+  "constraints": {
+    "primary_key": {
+      "name": "pk_part",
+      "columns": [
+        "p_partkey"
+      ]
+    },
+    "foreign_keys": []
+  },
+  "defaults": [
+    {
+      "column": "is_deleted",
+      "value": false
+    }
+  ]
+}

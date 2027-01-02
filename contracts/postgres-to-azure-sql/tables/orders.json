@@ -1,0 +1,167 @@
+
+{
+  "contract": {
+    "name": "orders",
+    "version": "1.0"
+  },
+  "source": {
+    "table": "orders"
+  },
+  "target": {
+    "table": "orders"
+  },
+  "columns": [
+    {
+      "name": "o_orderkey",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "o_custkey",
+      "source_type": "integer",
+      "target_type": "bigint",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "o_orderstatus",
+      "source_type": "char",
+      "source_length": 1,
+      "target_type": "varchar",
+      "target_length": 1,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "o_totalprice",
+      "source_type": "numeric",
+      "source_precision": 15,
+      "source_scale": 2,
+      "target_type": "decimal",
+      "target_precision": 15,
+      "target_scale": 2,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "o_orderdate",
+      "source_type": "date",
+      "target_type": "date",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "o_orderpriority",
+      "source_type": "char",
+      "source_length": 15,
+      "target_type": "varchar",
+      "target_length": 15,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "o_clerk",
+      "source_type": "char",
+      "source_length": 15,
+      "target_type": "varchar",
+      "target_length": 15,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "o_shippriority",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "o_comment",
+      "source_type": "varchar",
+      "source_length": 79,
+      "target_type": "nvarchar",
+      "target_length": 79,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "created_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "updated_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "created_by",
+      "source_type": "varchar",
+      "source_length": 100,
+      "target_type": "varchar",
+      "target_length": 100,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "updated_by",
+      "source_type": "varchar",
+      "source_length": 100,
+      "target_type": "varchar",
+      "target_length": 100,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "is_deleted",
+      "source_type": "boolean",
+      "target_type": "bit",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "deleted_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": true,
+      "target_nullable": true
+    }
+  ],
+  "constraints": {
+    "primary_key": {
+      "name": "pk_orders",
+      "columns": [
+        "o_orderkey"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "name": "fk_orders_customer",
+        "columns": [
+          "o_custkey"
+        ],
+        "references": {
+          "table": "customer",
+          "columns": [
+            "c_custkey"
+          ]
+        }
+      }
+    ]
+  },
+  "defaults": [
+    {
+      "column": "is_deleted",
+      "value": false
+    }
+  ]
+}

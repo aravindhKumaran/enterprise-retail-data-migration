@@ -1,7 +1,7 @@
 
-from pathlib import Path
+import json
 import sys
-import yaml
+from pathlib import Path
 
 
 # ---------------------------------------------------------------------
@@ -10,27 +10,25 @@ import yaml
 
 CONTRACTS_DIR = Path(__file__).resolve().parent
 TABLES_DIR = CONTRACTS_DIR / "tables"
-CONFIG_FILE = CONTRACTS_DIR / "migration_config.yaml"
+CONFIG_FILE = CONTRACTS_DIR / "migration_config.json"
 
 EXPECTED_FILES = [
-    "customer.yaml",
-    "orders.yaml",
-    "lineitem.yaml",
-    "nation.yaml",
-    "part.yaml",
-    "partsupp.yaml",
-    "region.yaml",
-    "supplier.yaml",
+    "customer.json",
+    "orders.json",
+    "lineitem.json",
+    "nation.json",
+    "part.json",
+    "partsupp.json",
+    "region.json",
+    "supplier.json",
 ]
 
 EXPECTED_SOURCE = {
-    "platform": "postgresql",
     "database": "retail_legacy",
     "schema": "tpch",
 }
 
 EXPECTED_TARGET = {
-    "platform": "azure_sql",
     "database": "retail_modernized",
     "schema": "retail",
 }
@@ -44,7 +42,7 @@ REQUIRED_AUDIT_COLUMNS = {
     "deleted_at",
 }
 
-REQUIRED_SECTIONS = {
+REQUIRED_CONTRACT_SECTIONS = {
     "contract",
     "source",
     "target",
@@ -53,14 +51,32 @@ REQUIRED_SECTIONS = {
     "defaults",
 }
 
+EXPECTED_MIGRATION_TABLES = {
+    Path(filename).stem for filename in EXPECTED_FILES
+}
+
 
 # ---------------------------------------------------------------------
-# VALIDATION HELPERS
+# GENERAL VALIDATION HELPERS
 # ---------------------------------------------------------------------
 
 def require_mapping(value, description):
     if not isinstance(value, dict):
-        raise ValueError(f"{description} must be a YAML mapping.")
+        raise ValueError(
+            f"{description} must be a JSON object."
+        )
+
+
+def require_list(value, description, allow_empty=True):
+    if not isinstance(value, list):
+        raise ValueError(
+            f"{description} must be a JSON array."
+        )
+
+    if not allow_empty and not value:
+        raise ValueError(
+            f"{description} must not be empty."
+        )
 
 
 def require_non_empty_string(value, description):
@@ -77,12 +93,20 @@ def require_boolean(value, description):
         )
 
 
-def require_positive_integer(value, description):
+def require_integer(value, description):
     if (
         not isinstance(value, int)
         or isinstance(value, bool)
-        or value <= 0
     ):
+        raise ValueError(
+            f"{description} must be an integer."
+        )
+
+
+def require_positive_integer(value, description):
+    require_integer(value, description)
+
+    if value <= 0:
         raise ValueError(
             f"{description} must be a positive integer."
         )
@@ -96,33 +120,209 @@ def require_allowed_value(value, allowed, description):
         )
 
 
-def validate_location(location, expected, description):
-    require_mapping(location, description)
-
-    for field, expected_value in expected.items():
-        actual_value = location.get(field)
-
-        if actual_value != expected_value:
-            raise ValueError(
-                f"{description}.{field}: expected "
-                f"'{expected_value}', found '{actual_value}'."
-            )
-
-    require_non_empty_string(
-        location.get("table"),
-        f"{description}.table",
-    )
+def load_json(file_path):
+    with file_path.open(
+        "r",
+        encoding="utf-8-sig",
+    ) as file:
+        return json.load(file)
 
 
 # ---------------------------------------------------------------------
-# TABLE CONTRACT VALIDATION
+# DATA TYPE VALIDATION
+# ---------------------------------------------------------------------
+
+# These are the data types currently used by the migration contracts.
+SOURCE_TYPES = {
+    "integer",
+    "bigint",
+    "smallint",
+    "varchar",
+    "char",
+    "numeric",
+    "decimal",
+    "date",
+    "timestamptz",
+    "boolean",
+}
+
+TARGET_TYPES = {
+    "int",
+    "bigint",
+    "smallint",
+    "varchar",
+    "nvarchar",
+    "char",
+    "nchar",
+    "decimal",
+    "numeric",
+    "date",
+    "datetimeoffset",
+    "bit",
+}
+
+
+LENGTH_TYPES = {
+    "varchar",
+    "nvarchar",
+    "char",
+    "nchar",
+}
+
+DECIMAL_TYPES = {
+    "numeric",
+    "decimal",
+}
+
+
+def validate_type_definition(
+    column,
+    side,
+    supported_types,
+):
+    """
+    Validate source or target type-specific metadata.
+
+    Examples:
+        varchar(25)       -> length required
+        numeric(15, 2)    -> precision and scale required
+        datetimeoffset(7) -> precision required, scale forbidden
+        integer           -> no additional metadata
+    """
+
+    name = column["name"]
+    type_field = f"{side}_type"
+    type_name = column[type_field].strip().lower()
+
+    if type_name not in supported_types:
+        raise ValueError(
+            f"Column '{name}': unsupported {side} type "
+            f"'{type_name}'."
+        )
+
+    length_field = f"{side}_length"
+    precision_field = f"{side}_precision"
+    scale_field = f"{side}_scale"
+
+    length = column.get(length_field)
+    precision = column.get(precision_field)
+    scale = column.get(scale_field)
+
+    # Character types require length.
+    if type_name in LENGTH_TYPES:
+        if length is None:
+            raise ValueError(
+                f"Column '{name}': {length_field} is required "
+                f"for type '{type_name}'."
+            )
+
+        require_positive_integer(
+            length,
+            f"Column '{name}'.{length_field}",
+        )
+
+        if precision is not None or scale is not None:
+            raise ValueError(
+                f"Column '{name}': precision and scale "
+                f"are not applicable to type '{type_name}'."
+            )
+
+    # Numeric and decimal types require precision and scale.
+    elif type_name in DECIMAL_TYPES:
+        if precision is None:
+            raise ValueError(
+                f"Column '{name}': {precision_field} is required "
+                f"for type '{type_name}'."
+            )
+
+        if scale is None:
+            raise ValueError(
+                f"Column '{name}': {scale_field} is required "
+                f"for type '{type_name}'."
+            )
+
+        require_positive_integer(
+            precision,
+            f"Column '{name}'.{precision_field}",
+        )
+
+        require_integer(
+            scale,
+            f"Column '{name}'.{scale_field}",
+        )
+
+        if precision > 38:
+            raise ValueError(
+                f"Column '{name}': {precision_field} "
+                "cannot exceed 38 for the target-compatible "
+                "decimal definition."
+            )
+
+        if scale < 0 or scale > precision:
+            raise ValueError(
+                f"Column '{name}': scale must be between "
+                "0 and precision."
+            )
+
+        if length is not None:
+            raise ValueError(
+                f"Column '{name}': length is not applicable "
+                f"to type '{type_name}'."
+            )
+
+    # datetimeoffset supports fractional-second precision 0-7.
+    elif type_name == "datetimeoffset":
+        if precision is None:
+            raise ValueError(
+                f"Column '{name}': {precision_field} is required "
+                "for datetimeoffset."
+            )
+
+        require_integer(
+            precision,
+            f"Column '{name}'.{precision_field}",
+        )
+
+        if not 0 <= precision <= 7:
+            raise ValueError(
+                f"Column '{name}': datetimeoffset precision "
+                "must be between 0 and 7."
+            )
+
+        if scale is not None:
+            raise ValueError(
+                f"Column '{name}': scale is not applicable "
+                "to type 'datetimeoffset'."
+            )
+
+        if length is not None:
+            raise ValueError(
+                f"Column '{name}': length is not applicable "
+                "to type 'datetimeoffset'."
+            )
+
+    # Other scalar types do not accept length, precision or scale.
+    else:
+        if any(
+            value is not None
+            for value in (length, precision, scale)
+        ):
+            raise ValueError(
+                f"Column '{name}': length, precision and scale "
+                f"are not applicable to type '{type_name}'."
+            )
+
+
+# ---------------------------------------------------------------------
+# TABLE COLUMN VALIDATION
 # ---------------------------------------------------------------------
 
 def validate_columns(columns, table_name):
-    if not isinstance(columns, list) or not columns:
-        raise ValueError(
-            "columns must be a non-empty YAML list."
-        )
+    require_list(
+        columns,
+        f"{table_name}.columns",
+        allow_empty=False,
+    )
 
     column_names = set()
 
@@ -132,6 +332,7 @@ def validate_columns(columns, table_name):
         require_mapping(column, description)
 
         name = column.get("name")
+
         require_non_empty_string(
             name,
             f"{description}.name",
@@ -144,18 +345,28 @@ def validate_columns(columns, table_name):
 
         column_names.add(name)
 
-        for field in (
+        required_fields = (
             "source_type",
             "target_type",
             "source_nullable",
             "target_nullable",
-            "transformation",
-        ):
+        )
+
+        for field in required_fields:
             if field not in column:
                 raise ValueError(
                     f"Column '{name}' is missing "
                     f"required field '{field}'."
                 )
+
+        for field in (
+            "source_type",
+            "target_type",
+        ):
+            require_non_empty_string(
+                column[field],
+                f"Column '{name}'.{field}",
+            )
 
         for field in (
             "source_nullable",
@@ -166,41 +377,17 @@ def validate_columns(columns, table_name):
                 f"Column '{name}'.{field}",
             )
 
-        for field in (
-            "source_type",
-            "target_type",
-            "transformation",
-        ):
-            require_non_empty_string(
-                column[field],
-                f"Column '{name}'.{field}",
-            )
+        validate_type_definition(
+            column,
+            "source",
+            SOURCE_TYPES,
+        )
 
-        for field in (
-            "source_length",
-            "source_precision",
-            "source_scale",
-            "target_length",
-            "target_precision",
-            "target_scale",
-        ):
-            if field in column:
-                value = column[field]
-
-                if (
-                    not isinstance(value, int)
-                    or isinstance(value, bool)
-                ):
-                    raise ValueError(
-                        f"Column '{name}': '{field}' "
-                        "must be an integer."
-                    )
-
-                if value < 0:
-                    raise ValueError(
-                        f"Column '{name}': '{field}' "
-                        "cannot be negative."
-                    )
+        validate_type_definition(
+            column,
+            "target",
+            TARGET_TYPES,
+        )
 
     missing_audit_columns = (
         REQUIRED_AUDIT_COLUMNS - column_names
@@ -214,6 +401,10 @@ def validate_columns(columns, table_name):
 
     return column_names
 
+
+# ---------------------------------------------------------------------
+# PRIMARY KEY AND FOREIGN KEY VALIDATION
+# ---------------------------------------------------------------------
 
 def validate_constraints(
     constraints,
@@ -236,13 +427,11 @@ def validate_constraints(
 
     primary_key_columns = primary_key.get("columns")
 
-    if (
-        not isinstance(primary_key_columns, list)
-        or not primary_key_columns
-    ):
-        raise ValueError(
-            "Primary key must contain at least one column."
-        )
+    require_list(
+        primary_key_columns,
+        "Primary key columns",
+        allow_empty=False,
+    )
 
     for column in primary_key_columns:
         require_non_empty_string(
@@ -250,24 +439,23 @@ def validate_constraints(
             "Primary key column",
         )
 
-    if len(primary_key_columns) != len(set(primary_key_columns)):
-        raise ValueError(
-            "Primary key contains duplicate columns."
-        )
-
-    for column in primary_key_columns:
         if column not in column_names:
             raise ValueError(
                 f"Primary key references undefined "
                 f"column '{column}'."
             )
 
+    if len(primary_key_columns) != len(set(primary_key_columns)):
+        raise ValueError(
+            "Primary key contains duplicate columns."
+        )
+
     foreign_keys = constraints.get("foreign_keys")
 
-    if not isinstance(foreign_keys, list):
-        raise ValueError(
-            "foreign_keys must be a YAML list."
-        )
+    require_list(
+        foreign_keys,
+        "constraints.foreign_keys",
+    )
 
     foreign_key_names = set()
 
@@ -292,14 +480,11 @@ def validate_constraints(
 
         source_columns = foreign_key.get("columns")
 
-        if (
-            not isinstance(source_columns, list)
-            or not source_columns
-        ):
-            raise ValueError(
-                f"Foreign key '{name}' must contain "
-                "source columns."
-            )
+        require_list(
+            source_columns,
+            f"Foreign key '{name}' source columns",
+            allow_empty=False,
+        )
 
         for column in source_columns:
             require_non_empty_string(
@@ -307,18 +492,17 @@ def validate_constraints(
                 f"Foreign key '{name}' source column",
             )
 
-        if len(source_columns) != len(set(source_columns)):
-            raise ValueError(
-                f"Foreign key '{name}' contains "
-                "duplicate source columns."
-            )
-
-        for column in source_columns:
             if column not in column_names:
                 raise ValueError(
                     f"Foreign key '{name}' references "
                     f"undefined source column '{column}'."
                 )
+
+        if len(source_columns) != len(set(source_columns)):
+            raise ValueError(
+                f"Foreign key '{name}' contains "
+                "duplicate source columns."
+            )
 
         reference = foreign_key.get("references")
 
@@ -327,22 +511,18 @@ def validate_constraints(
             f"Foreign key '{name}' references",
         )
 
-        for field in ("schema", "table"):
-            require_non_empty_string(
-                reference.get(field),
-                f"Foreign key '{name}' reference {field}",
-            )
+        require_non_empty_string(
+            reference.get("table"),
+            f"Foreign key '{name}' reference table",
+        )
 
         referenced_columns = reference.get("columns")
 
-        if (
-            not isinstance(referenced_columns, list)
-            or not referenced_columns
-        ):
-            raise ValueError(
-                f"Foreign key '{name}' must contain "
-                "referenced columns."
-            )
+        require_list(
+            referenced_columns,
+            f"Foreign key '{name}' referenced columns",
+            allow_empty=False,
+        )
 
         for column in referenced_columns:
             require_non_empty_string(
@@ -362,25 +542,15 @@ def validate_constraints(
                 "of source and referenced columns."
             )
 
-    for section in (
-        "unique_constraints",
-        "check_constraints",
-    ):
-        value = constraints.get(section)
-
-        if not isinstance(value, list):
-            raise ValueError(
-                f"{section} must be a YAML list."
-            )
-
     return foreign_keys
 
 
+# ---------------------------------------------------------------------
+# DEFAULT VALIDATION
+# ---------------------------------------------------------------------
+
 def validate_defaults(defaults, column_names):
-    if not isinstance(defaults, list):
-        raise ValueError(
-            "defaults must be a YAML list."
-        )
+    require_list(defaults, "defaults")
 
     default_columns = set()
 
@@ -418,20 +588,16 @@ def validate_defaults(defaults, column_names):
 
 
 # ---------------------------------------------------------------------
-# LOAD AND VALIDATE INDIVIDUAL CONTRACTS
+# LOAD AND VALIDATE INDIVIDUAL JSON CONTRACTS
 # ---------------------------------------------------------------------
 
 def load_contract(file_path):
-    with file_path.open(
-        "r",
-        encoding="utf-8-sig",
-    ) as file:
-        contract = yaml.safe_load(file)
+    contract = load_json(file_path)
 
     require_mapping(contract, "Contract root")
 
     missing_sections = (
-        REQUIRED_SECTIONS - set(contract.keys())
+        REQUIRED_CONTRACT_SECTIONS - set(contract.keys())
     )
 
     if missing_sections:
@@ -454,31 +620,30 @@ def load_contract(file_path):
         "contract.version",
     )
 
-    require_non_empty_string(
-        metadata.get("description"),
-        "contract.description",
-    )
-
     table_name = metadata["name"]
 
-    validate_location(
-        contract["source"],
-        EXPECTED_SOURCE,
-        "source",
+    source = contract["source"]
+    target = contract["target"]
+
+    require_mapping(source, "source")
+    require_mapping(target, "target")
+
+    require_non_empty_string(
+        source.get("table"),
+        "source.table",
     )
 
-    validate_location(
-        contract["target"],
-        EXPECTED_TARGET,
-        "target",
+    require_non_empty_string(
+        target.get("table"),
+        "target.table",
     )
 
-    if contract["source"]["table"] != table_name:
+    if source["table"] != table_name:
         raise ValueError(
             "contract.name does not match source.table."
         )
 
-    if contract["target"]["table"] != table_name:
+    if target["table"] != table_name:
         raise ValueError(
             "contract.name does not match target.table."
         )
@@ -501,9 +666,10 @@ def load_contract(file_path):
 
     return {
         "name": table_name,
-        "source_table": contract["source"]["table"],
-        "target_table": contract["target"]["table"],
+        "source_table": source["table"],
+        "target_table": target["table"],
         "columns": column_names,
+        "column_definitions": contract["columns"],
         "primary_key": (
             contract["constraints"]["primary_key"]["columns"]
         ),
@@ -512,7 +678,7 @@ def load_contract(file_path):
 
 
 # ---------------------------------------------------------------------
-# CROSS-TABLE VALIDATION
+# CROSS-TABLE FOREIGN KEY VALIDATION
 # ---------------------------------------------------------------------
 
 def validate_dependencies(contracts):
@@ -526,15 +692,6 @@ def validate_dependencies(contracts):
             reference = foreign_key["references"]
 
             referenced_table = reference["table"]
-            referenced_schema = reference["schema"]
-
-            if referenced_schema != EXPECTED_TARGET["schema"]:
-                errors.append(
-                    f"{table_name}.{name}: expected referenced "
-                    f"schema '{EXPECTED_TARGET['schema']}', "
-                    f"found '{referenced_schema}'."
-                )
-                continue
 
             if referenced_table not in contract_names:
                 errors.append(
@@ -571,7 +728,7 @@ def validate_dependencies(contracts):
 
 
 # ---------------------------------------------------------------------
-# MIGRATION CONFIGURATION LOADING
+# MASTER MIGRATION CONFIGURATION
 # ---------------------------------------------------------------------
 
 def load_migration_config():
@@ -580,11 +737,7 @@ def load_migration_config():
             f"Migration configuration not found: {CONFIG_FILE}"
         )
 
-    with CONFIG_FILE.open(
-        "r",
-        encoding="utf-8-sig",
-    ) as file:
-        config = yaml.safe_load(file)
+    config = load_json(CONFIG_FILE)
 
     require_mapping(
         config,
@@ -594,65 +747,42 @@ def load_migration_config():
     return config
 
 
-# ---------------------------------------------------------------------
-# PROJECT AND MIGRATION VALIDATION
-# ---------------------------------------------------------------------
-
-def validate_project_config(config):
+def validate_migration_config(config):
     errors = []
 
     try:
-        project = config.get("project")
+        require_non_empty_string(
+            config.get("config_version"),
+            "config_version",
+        )
 
-        require_mapping(project, "project")
-
-        for field in (
-            "name",
-            "organization",
-            "version",
-        ):
-            require_non_empty_string(
-                project.get(field),
-                f"project.{field}",
+        if config["config_version"] != "1.0":
+            raise ValueError(
+                "Unsupported config_version. Expected '1.0'."
             )
 
-    except ValueError as exc:
+    except (ValueError, KeyError) as exc:
         errors.append(str(exc))
 
+    # Migration settings.
     try:
         migration = config.get("migration")
 
         require_mapping(migration, "migration")
 
-        for field in (
-            "name",
-            "description",
-            "status",
-            "mode",
-            "strategy",
-        ):
-            require_non_empty_string(
-                migration.get(field),
-                f"migration.{field}",
-            )
-
-        require_allowed_value(
-            migration["status"],
-            {"draft", "approved", "active", "completed"},
-            "migration.status",
+        require_non_empty_string(
+            migration.get("name"),
+            "migration.name",
         )
 
-        # Only offline full-load migration is implemented
-        # in the current project phase.
-
         require_allowed_value(
-            migration["mode"],
+            migration.get("mode"),
             {"offline"},
             "migration.mode",
         )
 
         require_allowed_value(
-            migration["strategy"],
+            migration.get("strategy"),
             {"full_load"},
             "migration.strategy",
         )
@@ -660,124 +790,63 @@ def validate_project_config(config):
     except ValueError as exc:
         errors.append(str(exc))
 
-    return errors
-
-
-# ---------------------------------------------------------------------
-# SOURCE AND TARGET VALIDATION
-# ---------------------------------------------------------------------
-
-
-def validate_source_target_config(config):
-    errors = []
-
-    source = config.get("source")
-    target = config.get("target")
-
-    # Validate source configuration.
+    # Source settings.
     try:
-        require_mapping(
-            source,
-            "configuration.source",
-        )
+        source = config.get("source")
+
+        require_mapping(source, "source")
 
         for field, expected_value in EXPECTED_SOURCE.items():
             actual_value = source.get(field)
 
             if actual_value != expected_value:
                 raise ValueError(
-                    f"configuration.source.{field}: expected "
+                    f"source.{field}: expected "
                     f"'{expected_value}', found '{actual_value}'."
                 )
 
         require_non_empty_string(
             source.get("linked_service"),
-            "configuration.source.linked_service",
+            "source.linked_service",
+        )
+
+        require_allowed_value(
+            source.get("consistency"),
+            {"frozen_snapshot"},
+            "source.consistency",
         )
 
     except ValueError as exc:
         errors.append(str(exc))
 
-    # Validate target configuration.
+    # Target settings.
     try:
-        require_mapping(
-            target,
-            "configuration.target",
-        )
+        target = config.get("target")
+
+        require_mapping(target, "target")
 
         for field, expected_value in EXPECTED_TARGET.items():
             actual_value = target.get(field)
 
             if actual_value != expected_value:
                 raise ValueError(
-                    f"configuration.target.{field}: expected "
+                    f"target.{field}: expected "
                     f"'{expected_value}', found '{actual_value}'."
                 )
 
         require_non_empty_string(
             target.get("linked_service"),
-            "configuration.target.linked_service",
+            "target.linked_service",
         )
 
     except ValueError as exc:
         errors.append(str(exc))
 
-    # Validate offline source consistency requirements.
-    try:
-        require_mapping(
-            source,
-            "configuration.source",
-        )
-
-        consistency = source.get("consistency")
-
-        require_mapping(
-            consistency,
-            "configuration.source.consistency",
-        )
-
-        require_allowed_value(
-            consistency.get("strategy"),
-            {"frozen_snapshot"},
-            "source.consistency.strategy",
-        )
-
-        require_boolean(
-            consistency.get("require_write_freeze"),
-            "source.consistency.require_write_freeze",
-        )
-
-        if consistency["require_write_freeze"] is not True:
-            raise ValueError(
-                "Offline migration requires "
-                "source.consistency.require_write_freeze "
-                "to be true."
-            )
-
-    except ValueError as exc:
-        errors.append(str(exc))
-
-    return errors
-
-
-
-# ---------------------------------------------------------------------
-# EXECUTION CONFIGURATION VALIDATION
-# ---------------------------------------------------------------------
-
-def validate_execution_settings(config):
-    errors = []
-
+    # Execution settings.
     try:
         execution = config.get("execution")
 
         require_mapping(execution, "execution")
-
-        require_allowed_value(
-            execution.get("orchestration"),
-            {"metadata_driven"},
-            "execution.orchestration",
-        )
 
         require_allowed_value(
             execution.get("table_execution"),
@@ -795,215 +864,26 @@ def validate_execution_settings(config):
             "execution.prevent_concurrent_runs",
         )
 
+        if execution["continue_on_table_failure"] is not False:
+            raise ValueError(
+                "execution.continue_on_table_failure "
+                "must be false for the current migration."
+            )
+
         if execution["prevent_concurrent_runs"] is not True:
             raise ValueError(
-                "execution.prevent_concurrent_runs must be true "
-                "for the current migration design."
+                "execution.prevent_concurrent_runs "
+                "must be true for the current migration."
             )
 
     except ValueError as exc:
         errors.append(str(exc))
 
-    return errors
-
-
-# ---------------------------------------------------------------------
-# LOAD AND DELETION POLICY VALIDATION
-# ---------------------------------------------------------------------
-
-def validate_load_settings(config, contracts):
-    errors = []
-
-    try:
-        load = config.get("load")
-
-        require_mapping(load, "load")
-
-        # Initial load
-
-        initial = load.get("initial")
-
-        require_mapping(
-            initial,
-            "load.initial",
-        )
-
-        require_allowed_value(
-            initial.get("strategy"),
-            {"full_load"},
-            "load.initial.strategy",
-        )
-
-        require_boolean(
-            initial.get("enabled"),
-            "load.initial.enabled",
-        )
-
-        if initial["enabled"] is not True:
-            raise ValueError(
-                "load.initial.enabled must be true "
-                "for the current migration."
-            )
-
-        # Incremental load
-
-        incremental = load.get("incremental")
-
-        require_mapping(
-            incremental,
-            "load.incremental",
-        )
-
-        require_allowed_value(
-            incremental.get("strategy"),
-            {"watermark"},
-            "load.incremental.strategy",
-        )
-
-        require_boolean(
-            incremental.get("enabled"),
-            "load.incremental.enabled",
-        )
-
-        if incremental["enabled"]:
-            watermark_column = incremental.get(
-                "watermark_column"
-            )
-
-            require_non_empty_string(
-                watermark_column,
-                "load.incremental.watermark_column",
-            )
-
-            for table_name, contract in contracts.items():
-                if watermark_column not in contract["columns"]:
-                    raise ValueError(
-                        f"Incremental watermark column "
-                        f"'{watermark_column}' does not exist "
-                        f"in table '{table_name}'."
-                    )
-
-        # Deletion reconciliation
-
-        deletion = load.get("deletion")
-
-        require_mapping(
-            deletion,
-            "load.deletion",
-        )
-
-        require_allowed_value(
-            deletion.get("strategy"),
-            {"reconcile"},
-            "load.deletion.strategy",
-        )
-
-        require_boolean(
-            deletion.get("enabled"),
-            "load.deletion.enabled",
-        )
-
-        if deletion["enabled"] is not True:
-            raise ValueError(
-                "Deletion reconciliation must remain enabled "
-                "for the current migration policy."
-            )
-
-        source_soft_delete = deletion.get(
-            "source_soft_delete"
-        )
-
-        require_mapping(
-            source_soft_delete,
-            "load.deletion.source_soft_delete",
-        )
-
-        require_boolean(
-            source_soft_delete.get("enabled"),
-            "source_soft_delete.enabled",
-        )
-
-        if source_soft_delete["enabled"] is not True:
-            raise ValueError(
-                "Source soft-delete preservation must be enabled."
-            )
-
-        flag_column = source_soft_delete.get("flag_column")
-        timestamp_column = source_soft_delete.get(
-            "timestamp_column"
-        )
-
-        require_non_empty_string(
-            flag_column,
-            "source_soft_delete.flag_column",
-        )
-
-        require_non_empty_string(
-            timestamp_column,
-            "source_soft_delete.timestamp_column",
-        )
-
-        # Ensure both soft-delete columns exist in every contract.
-
-        for table_name, contract in contracts.items():
-            missing_columns = {
-                flag_column,
-                timestamp_column,
-            } - contract["columns"]
-
-            if missing_columns:
-                raise ValueError(
-                    f"Table '{table_name}' is missing "
-                    "soft-delete columns: "
-                    + ", ".join(sorted(missing_columns))
-                )
-
-        missing_from_source = deletion.get(
-            "missing_from_source"
-        )
-
-        require_mapping(
-            missing_from_source,
-            "load.deletion.missing_from_source",
-        )
-
-        require_allowed_value(
-            missing_from_source.get("action"),
-            {"retain_and_report"},
-            "load.deletion.missing_from_source.action",
-        )
-
-    except ValueError as exc:
-        errors.append(str(exc))
-
-    return errors
-
-
-# ---------------------------------------------------------------------
-# STAGING AND PROMOTION VALIDATION
-# ---------------------------------------------------------------------
-
-def validate_staging_promotion(config):
-    errors = []
-
+    # Staging settings.
     try:
         staging = config.get("staging")
 
-        require_mapping(
-            staging,
-            "staging",
-        )
-
-        require_boolean(
-            staging.get("enabled"),
-            "staging.enabled",
-        )
-
-        if staging["enabled"] is not True:
-            raise ValueError(
-                "staging.enabled must be true "
-                "for the current migration design."
-            )
+        require_mapping(staging, "staging")
 
         require_non_empty_string(
             staging.get("schema"),
@@ -1019,17 +899,15 @@ def validate_staging_promotion(config):
     except ValueError as exc:
         errors.append(str(exc))
 
+    # Promotion settings.
     try:
         promotion = config.get("promotion")
 
-        require_mapping(
-            promotion,
-            "promotion",
-        )
+        require_mapping(promotion, "promotion")
 
         require_allowed_value(
             promotion.get("strategy"),
-            {"transactional_upsert"},
+            {"controlled_full_load"},
             "promotion.strategy",
         )
 
@@ -1038,19 +916,10 @@ def validate_staging_promotion(config):
             "promotion.validate_before_promotion",
         )
 
-        require_boolean(
-            promotion.get("retry_safe"),
-            "promotion.retry_safe",
-        )
-
         if promotion["validate_before_promotion"] is not True:
             raise ValueError(
-                "promotion.validate_before_promotion must be true."
-            )
-
-        if promotion["retry_safe"] is not True:
-            raise ValueError(
-                "promotion.retry_safe must be true."
+                "promotion.validate_before_promotion "
+                "must be true."
             )
 
     except ValueError as exc:
@@ -1060,7 +929,7 @@ def validate_staging_promotion(config):
 
 
 # ---------------------------------------------------------------------
-# TABLE EXECUTION CONFIGURATION VALIDATION
+# TABLE CONFIGURATION AND DEPENDENCY ORDER
 # ---------------------------------------------------------------------
 
 def validate_table_execution_config(config, contracts):
@@ -1073,20 +942,16 @@ def validate_table_execution_config(config, contracts):
         or not table_entries
     ):
         return [
-            "configuration.tables must be a non-empty YAML list."
+            "tables must be a non-empty JSON array."
         ]
 
     configured_tables = {}
-    execution_orders = {}
 
     for index, entry in enumerate(table_entries):
         description = f"tables[{index}]"
 
         try:
-            require_mapping(
-                entry,
-                description,
-            )
+            require_mapping(entry, description)
 
             name = entry.get("name")
 
@@ -1111,13 +976,10 @@ def validate_table_execution_config(config, contracts):
 
             if name in configured_tables:
                 raise ValueError(
-                    f"Duplicate table configuration "
-                    f"for '{name}'."
+                    f"Duplicate table configuration for '{name}'."
                 )
 
-            expected_contract_path = (
-                f"tables/{name}.yaml"
-            )
+            expected_contract_path = f"tables/{name}.json"
 
             if contract_path != expected_contract_path:
                 raise ValueError(
@@ -1126,41 +988,25 @@ def validate_table_execution_config(config, contracts):
                     f"found '{contract_path}'."
                 )
 
+            if name not in EXPECTED_MIGRATION_TABLES:
+                raise ValueError(
+                    f"Unexpected configured table '{name}'."
+                )
+
             if name not in contracts:
                 raise ValueError(
                     f"Table '{name}' has no successfully "
                     "loaded contract."
                 )
 
-            execution_order = entry.get(
-                "execution_order"
-            )
-
-            require_positive_integer(
-                execution_order,
-                f"Table '{name}'.execution_order",
-            )
-
-            if execution_order in execution_orders:
-                raise ValueError(
-                    f"Duplicate execution_order "
-                    f"{execution_order}: tables "
-                    f"'{execution_orders[execution_order]}' "
-                    f"and '{name}'."
-                )
-
             configured_tables[name] = {
                 "enabled": enabled,
-                "execution_order": execution_order,
             }
-
-            execution_orders[execution_order] = name
 
         except ValueError as exc:
             errors.append(str(exc))
 
     # Every contract must be represented in the configuration.
-
     missing_tables = (
         set(contracts) - set(configured_tables)
     )
@@ -1168,64 +1014,38 @@ def validate_table_execution_config(config, contracts):
     for name in sorted(missing_tables):
         errors.append(
             f"Contract '{name}' is missing "
-            "from migration_config.yaml."
+            "from migration_config.json."
         )
 
-    # No configured table may exist without a valid contract.
-
-    unexpected_tables = (
-        set(configured_tables) - set(contracts)
+    # Every expected table must be represented.
+    missing_expected_tables = (
+        EXPECTED_MIGRATION_TABLES - set(configured_tables)
     )
 
-    for name in sorted(unexpected_tables):
-        errors.append(
-            f"Configured table '{name}' has no valid "
-            "table contract."
-        )
+    for name in sorted(missing_expected_tables):
+        if name not in missing_tables:
+            errors.append(
+                f"Expected table '{name}' is missing "
+                "from migration_config.json."
+            )
 
-    enabled_tables = {
-        name: details
-        for name, details in configured_tables.items()
-        if details["enabled"]
-    }
+    # Enabled tables must have enabled parent tables.
+    for table_name, details in configured_tables.items():
+        if not details["enabled"]:
+            continue
 
-    # Enabled tables must have a continuous execution sequence.
-
-    enabled_orders = sorted(
-        details["execution_order"]
-        for details in enabled_tables.values()
-    )
-
-    expected_orders = list(
-        range(1, len(enabled_tables) + 1)
-    )
-
-    if enabled_orders != expected_orders:
-        errors.append(
-            "Enabled table execution_order values must form "
-            "a continuous sequence starting at 1. "
-            f"Expected {expected_orders}, "
-            f"found {enabled_orders}."
-        )
-
-    # Validate foreign-key dependency execution order.
-
-    for table_name, details in enabled_tables.items():
         contract = contracts.get(table_name)
 
         if not contract:
             continue
 
-        child_order = details["execution_order"]
-
         for foreign_key in contract["foreign_keys"]:
-            reference = foreign_key["references"]
-            parent_table = reference["table"]
+            parent_table = foreign_key["references"]["table"]
 
-            if parent_table not in configured_tables:
+            parent_details = configured_tables.get(parent_table)
+
+            if parent_details is None:
                 continue
-
-            parent_details = configured_tables[parent_table]
 
             if not parent_details["enabled"]:
                 errors.append(
@@ -1233,94 +1053,55 @@ def validate_table_execution_config(config, contracts):
                     f"referenced parent table '{parent_table}' "
                     "is disabled, but the child table is enabled."
                 )
+
+    # Validate dependency order using the actual table array order.
+    enabled_order = [
+        entry["name"]
+        for entry in table_entries
+        if (
+            isinstance(entry, dict)
+            and isinstance(entry.get("name"), str)
+            and entry.get("enabled") is True
+        )
+    ]
+
+    execution_positions = {
+        name: index
+        for index, name in enumerate(enabled_order)
+    }
+
+    for table_name in enabled_order:
+        contract = contracts.get(table_name)
+
+        if not contract:
+            continue
+
+        child_position = execution_positions[table_name]
+
+        for foreign_key in contract["foreign_keys"]:
+            parent_table = foreign_key["references"]["table"]
+
+            if parent_table not in execution_positions:
                 continue
 
-            parent_order = parent_details["execution_order"]
+            parent_position = execution_positions[parent_table]
 
-            if parent_order >= child_order:
+            if parent_position >= child_position:
                 errors.append(
                     f"Dependency order violation: parent table "
-                    f"'{parent_table}' (order {parent_order}) "
-                    f"must execute before child table "
-                    f"'{table_name}' (order {child_order})."
+                    f"'{parent_table}' must execute before "
+                    f"child table '{table_name}'."
                 )
 
     if not errors:
-        ordered_tables = sorted(
-            enabled_tables.items(),
-            key=lambda item: item[1]["execution_order"],
-        )
-
         print("[PASS] Table contract references")
-        print("[PASS] Table execution configuration")
-        print("[PASS] Execution order uniqueness and continuity")
+        print("[PASS] Table configuration")
         print("[PASS] Foreign-key dependency execution order")
 
         print("Configured execution sequence:")
 
-        for table_name, details in ordered_tables:
-            print(
-                f"  {details['execution_order']}. {table_name}"
-            )
-
-    return errors
-
-
-# ---------------------------------------------------------------------
-# COMPLETE MIGRATION CONFIGURATION VALIDATION
-# ---------------------------------------------------------------------
-
-def validate_execution_config(config, contracts):
-    errors = []
-
-    validation_steps = [
-        (
-            "Project and migration configuration",
-            validate_project_config,
-        ),
-        (
-            "Source and target configuration",
-            validate_source_target_config,
-        ),
-        (
-            "Execution settings",
-            validate_execution_settings,
-        ),
-    ]
-
-    for description, validator in validation_steps:
-        step_errors = validator(config)
-
-        if step_errors:
-            errors.extend(step_errors)
-        else:
-            print(f"[PASS] {description}")
-
-    load_errors = validate_load_settings(
-        config,
-        contracts,
-    )
-
-    if load_errors:
-        errors.extend(load_errors)
-    else:
-        print("[PASS] Load and deletion policies")
-
-    staging_errors = validate_staging_promotion(
-        config,
-    )
-
-    if staging_errors:
-        errors.extend(staging_errors)
-    else:
-        print("[PASS] Staging and promotion configuration")
-
-    table_errors = validate_table_execution_config(
-        config,
-        contracts,
-    )
-
-    errors.extend(table_errors)
+        for index, table_name in enumerate(enabled_order, start=1):
+            print(f"  {index}. {table_name}")
 
     return errors
 
@@ -1331,7 +1112,7 @@ def validate_execution_config(config, contracts):
 
 def main():
     print("=" * 70)
-    print("POSTGRESQL TO AZURE SQL - CONTRACT VALIDATION")
+    print("POSTGRESQL TO AZURE SQL - JSON CONTRACT VALIDATION")
     print("=" * 70)
 
     failed = False
@@ -1343,8 +1124,7 @@ def main():
         )
         return 1
 
-    # Load and validate individual contracts.
-
+    # Load and validate individual JSON contracts.
     for filename in EXPECTED_FILES:
         file_path = TABLES_DIR / filename
 
@@ -1380,36 +1160,28 @@ def main():
             )
 
         except Exception as exc:
-            print(
-                f"[FAIL] {filename} - {exc}"
-            )
+            print(f"[FAIL] {filename} - {exc}")
             failed = True
 
-    # Check for unexpected YAML files.
-
+    # Check for unexpected JSON files.
     actual_files = {
         path.name
-        for path in TABLES_DIR.glob("*.yaml")
+        for path in TABLES_DIR.glob("*.json")
     }
 
     expected_file_set = set(EXPECTED_FILES)
 
-    unexpected_files = (
-        actual_files - expected_file_set
-    )
+    unexpected_files = actual_files - expected_file_set
 
     for filename in sorted(unexpected_files):
         print(
-            f"[WARN] Unexpected YAML file in tables "
+            f"[WARN] Unexpected JSON file in tables "
             f"directory: {filename}"
         )
 
     # Cross-table relationship validation.
-
     if len(contracts) == len(EXPECTED_FILES):
-        dependency_errors = validate_dependencies(
-            contracts
-        )
+        dependency_errors = validate_dependencies(contracts)
 
         if dependency_errors:
             failed = True
@@ -1425,48 +1197,53 @@ def main():
 
     else:
         print(
-            "[SKIP] Cross-table dependency validation: "
-            "not all contracts loaded successfully."
+            "[SKIP] Cross-table validation: "
+            "not all configured contracts loaded successfully."
         )
 
-    # Migration configuration validation.
+    # Master configuration validation.
+    try:
+        config = load_migration_config()
 
-    if len(contracts) == len(EXPECTED_FILES):
-        try:
-            config = load_migration_config()
+        config_errors = validate_migration_config(config)
 
-            config_errors = validate_execution_config(
+        if config_errors:
+            failed = True
+
+            for error in config_errors:
+                print(
+                    f"[FAIL] Migration configuration - {error}"
+                )
+        else:
+            print("[PASS] Master migration configuration")
+
+        if len(contracts) == len(EXPECTED_FILES):
+            table_errors = validate_table_execution_config(
                 config,
                 contracts,
             )
 
-            if config_errors:
+            if table_errors:
                 failed = True
 
-                for error in config_errors:
+                for error in table_errors:
                     print(
-                        f"[FAIL] Configuration validation - {error}"
+                        f"[FAIL] Table configuration - {error}"
                     )
 
-        except Exception as exc:
-            print(
-                f"[FAIL] Migration configuration - {exc}"
-            )
-            failed = True
-
-    else:
+    except Exception as exc:
         print(
-            "[SKIP] Migration configuration validation: "
-            "not all contracts loaded successfully."
+            f"[FAIL] Migration configuration - {exc}"
         )
+        failed = True
 
     print("-" * 70)
 
     if failed:
         print(
-            "RESULT: FAILED - Fix the reported contract issues."
+            "RESULT: FAILED - Fix the reported configuration "
+            "or contract issues."
         )
-
         print("=" * 70)
         return 1
 

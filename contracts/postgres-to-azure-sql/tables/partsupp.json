@@ -1,0 +1,146 @@
+
+{
+  "contract": {
+    "name": "partsupp",
+    "version": "1.0"
+  },
+  "source": {
+    "table": "partsupp"
+  },
+  "target": {
+    "table": "partsupp"
+  },
+  "columns": [
+    {
+      "name": "ps_partkey",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "ps_suppkey",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "ps_availqty",
+      "source_type": "integer",
+      "target_type": "int",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "ps_supplycost",
+      "source_type": "numeric",
+      "source_precision": 15,
+      "source_scale": 2,
+      "target_type": "decimal",
+      "target_precision": 15,
+      "target_scale": 2,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "ps_comment",
+      "source_type": "varchar",
+      "source_length": 199,
+      "target_type": "nvarchar",
+      "target_length": 199,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "created_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "updated_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "created_by",
+      "source_type": "varchar",
+      "source_length": 100,
+      "target_type": "varchar",
+      "target_length": 100,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "updated_by",
+      "source_type": "varchar",
+      "source_length": 100,
+      "target_type": "varchar",
+      "target_length": 100,
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "is_deleted",
+      "source_type": "boolean",
+      "target_type": "bit",
+      "source_nullable": false,
+      "target_nullable": false
+    },
+    {
+      "name": "deleted_at",
+      "source_type": "timestamptz",
+      "target_type": "datetimeoffset",
+      "target_precision": 7,
+      "source_nullable": true,
+      "target_nullable": true
+    }
+  ],
+  "constraints": {
+    "primary_key": {
+      "name": "pk_partsupp",
+      "columns": [
+        "ps_partkey",
+        "ps_suppkey"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "name": "fk_partsupp_part",
+        "columns": [
+          "ps_partkey"
+        ],
+        "references": {
+          "table": "part",
+          "columns": [
+            "p_partkey"
+          ]
+        }
+      },
+      {
+        "name": "fk_partsupp_supplier",
+        "columns": [
+          "ps_suppkey"
+        ],
+        "references": {
+          "table": "supplier",
+          "columns": [
+            "s_suppkey"
+          ]
+        }
+      }
+    ]
+  },
+  "defaults": [
+    {
+      "column": "is_deleted",
+      "value": false
+    }
+  ]
+}

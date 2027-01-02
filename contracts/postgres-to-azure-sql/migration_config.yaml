@@ -1,4 +1,3 @@
-
 project:
   name: retail_data_platform_modernization
   organization: global_retail_corporation
@@ -8,12 +7,17 @@ migration:
   name: postgres_to_azure_sql
   description: Migrate operational data from PostgreSQL to Azure SQL Database
   status: draft
+  mode: offline
+  strategy: full_load
 
 source:
   platform: postgresql
   database: retail_legacy
   schema: tpch
   linked_service: LS_PostgreSQL_Source
+  consistency:
+    strategy: frozen_snapshot
+    require_write_freeze: true
 
 target:
   platform: azure_sql
@@ -25,6 +29,7 @@ execution:
   orchestration: metadata_driven
   table_execution: dependency_order
   continue_on_table_failure: false
+  prevent_concurrent_runs: true
 
 load:
   initial:
@@ -37,10 +42,26 @@ load:
     watermark_column: updated_at
 
   deletion:
-    strategy: soft_delete
-    enabled: false
-    flag_column: is_deleted
-    timestamp_column: deleted_at
+    strategy: reconcile
+    enabled: true
+
+    source_soft_delete:
+      enabled: true
+      flag_column: is_deleted
+      timestamp_column: deleted_at
+
+    missing_from_source:
+      action: retain_and_report
+
+staging:
+  enabled: true
+  schema: staging
+  isolation: migration_run
+
+promotion:
+  strategy: transactional_upsert
+  validate_before_promotion: true
+  retry_safe: true
 
 tables:
   - name: part
@@ -82,3 +103,4 @@ tables:
     contract: tables/lineitem.yaml
     enabled: true
     execution_order: 8
+

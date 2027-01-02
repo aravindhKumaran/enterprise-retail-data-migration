@@ -156,7 +156,10 @@
 				"inputs": [
 					{
 						"referenceName": "DS_PostgreSQL_Source",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"SchemaName": "tpch"
+						}
 					}
 				],
 				"outputs": [
